@@ -1,8 +1,8 @@
 [project_standards]
 schema_version = "1.0"
 catalog = "5"
-release = "5.26.0"
-digest = "sha256:430bce9c5353c17912e19e463f044b543e019f05807c1537abce4cde2b0caa4f"
+release = "5.31.0"
+digest = "sha256:d4e34c6937756a8515ee30ecf7f7a7b5af13e49c06584b7fba1e8adea34396d8"
 
 [standards.adr]
 status = "active"
@@ -42,8 +42,8 @@ payload_digest = "sha256:12b9490be7cf3284bfb7f510b03b2cd555ab7c57f0a7628c9f95c65
 
 [standards.agent-handoff]
 status = "active"
-available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16"]
-default = "1.16"
+available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19"]
+default = "1.19"
 candidates = []
 
 [standards.agent-handoff.versions."1.1"]
@@ -122,14 +122,29 @@ availability = "consumer"
 payload_digest = "sha256:96a8ed59dbbc870fd6d1335d557f48798ff3d63544cab673b4bcd789a2d5e8d3"
 
 [standards.agent-handoff.versions."1.16"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:c5740e1c40ae3643f3df67014ac1458a78e9d5f1682cdcaa1adcfc2f259d28ff"
 
+[standards.agent-handoff.versions."1.17"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:d70b2ef33c5de487f36fba445b33f7bb51196cb2770cd96cb1eff08d558007e8"
+
+[standards.agent-handoff.versions."1.18"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:8f2d8c736e4e64baf2ec5901d8fd254cd3fe0e799f29e4aa334e6a090e3135c1"
+
+[standards.agent-handoff.versions."1.19"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:137dbffb11b17e499de517e803ba74070b32a89fc8d8e9f7094b2139dc9cdd95"
+
 [standards.cli-documentation]
 status = "active"
-available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]
-default = "1.6"
+available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"]
+default = "1.7"
 candidates = []
 
 [standards.cli-documentation.versions."1.1"]
@@ -158,14 +173,19 @@ availability = "consumer"
 payload_digest = "sha256:90bd59f457ec467da0990bbf89667f534753768be79530c7bfdde9c791d3b618"
 
 [standards.cli-documentation.versions."1.6"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:7c6e609bdccdf526cb1426b817b26efcc5622552138ac5e826d917aad91c09ba"
 
+[standards.cli-documentation.versions."1.7"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:6bfdc287c841bb0ef8c54829ecdc47dbbddf672a7514df59645e9adb0ff3601b"
+
 [standards.github-workflow]
 status = "active"
-available = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"]
-default = "1.7"
+available = ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12"]
+default = "1.12"
 candidates = []
 
 [standards.github-workflow.versions."1.0"]
@@ -204,14 +224,39 @@ availability = "consumer"
 payload_digest = "sha256:ff4430c5c4b2335a5c9c5e06c0b6527d1d97eb8a929023c4b1e654553bc9922d"
 
 [standards.github-workflow.versions."1.7"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:9758d1dab58643cb6f8461bd11dd139233c346e37e54c5580ba6a1cd4a17c17a"
 
+[standards.github-workflow.versions."1.8"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:f98d80968f74cacec42711b82265f692368917130365097fe72c29ed0e6356a4"
+
+[standards.github-workflow.versions."1.9"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:2c9de8845e32bf93804b40867dc7f2bdb92ab17f596750e468befe663b40e5e3"
+
+[standards.github-workflow.versions."1.10"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:93c2d40b83875ea82f98cec17567c667eca5327e68b81006a661e3cfa4ad2b99"
+
+[standards.github-workflow.versions."1.11"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:b613f6c9280b79fee9e996934c45dcf24ce7afe3ed83a318a79b8eee9da1e3d3"
+
+[standards.github-workflow.versions."1.12"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:833a0a20e15522db8c2b464ce683655fa831986c822c1f0b20ca32b495536342"
+
 [standards.markdown-frontmatter]
 status = "active"
-available = ["1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14"]
-default = "1.14"
+available = ["1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16"]
+default = "1.16"
 candidates = []
 
 [standards.markdown-frontmatter.versions."1.2"]
@@ -275,14 +320,24 @@ availability = "consumer"
 payload_digest = "sha256:40cbd73ee6f8c28cd0d5b7befbfd8c54c277c00563627f5d0d3c9d9a36dcf0b9"
 
 [standards.markdown-frontmatter.versions."1.14"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:530491a10ed1f6bcfafcfcbd80f99206de9e28da66aa81dc38d74f2ec938a144"
 
+[standards.markdown-frontmatter.versions."1.15"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:a71148b696725c5fc31e0c0e57bf7060dd7e63fcfe9d690bbe95b8047d357edd"
+
+[standards.markdown-frontmatter.versions."1.16"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:1666b465031627312bd3e0e28bffb736621f6403b9dd44ee4596c3c5728f1eff"
+
 [standards.markdown-tooling]
 status = "active"
-available = ["1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15"]
-default = "1.15"
+available = ["1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17"]
+default = "1.17"
 candidates = []
 
 [standards.markdown-tooling.versions."1.2"]
@@ -351,14 +406,24 @@ availability = "consumer"
 payload_digest = "sha256:25a8b52890c056f50fc424a76fe63d46fac68bdeee0c7e79d58ab440c9520999"
 
 [standards.markdown-tooling.versions."1.15"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:aa3e3ae249cf2720355b1b33c987af11a546be4bf456c9e977903e5f9fe00f03"
 
+[standards.markdown-tooling.versions."1.16"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:78264cc6f3ebcc0f0aafeeb8bbe155ddb41b9c7d1c3ce902086f56893dd5b146"
+
+[standards.markdown-tooling.versions."1.17"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:4234b3d40a583ff460a2f37bab37e466ad1d77ff40823afcbb43b1e0da787ea3"
+
 [standards.project-spec]
 status = "active"
-available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"]
-default = "1.10"
+available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12"]
+default = "1.12"
 candidates = []
 
 [standards.project-spec.versions."1.1"]
@@ -407,9 +472,19 @@ availability = "consumer"
 payload_digest = "sha256:980f922a3980de82e1302db6d2d22ec88ca2457b2affd64876ada4dc09ab669e"
 
 [standards.project-spec.versions."1.10"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:6797253d6982f041bc65d007cf023285a0aaff2fac21640ebfdc95e1c420706e"
+
+[standards.project-spec.versions."1.11"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:cb239f1ff669c38000da6b42be203c1dc6d094b089304a5b0280c1b8045dd081"
+
+[standards.project-spec.versions."1.12"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:cbc77b9f8f6fb08cc7950dc0af0cd930330ed9e5972156f99fc7419561ea7f25"
 
 [standards.project-toolbox]
 status = "active"
@@ -444,8 +519,8 @@ payload_digest = "sha256:a4c4d6f0d61f81beeabefe48a8ef29f9789b55d7159ab01bb64b1da
 
 [standards.python-tooling]
 status = "active"
-available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16"]
-default = "1.16"
+available = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19"]
+default = "1.19"
 candidates = []
 
 [standards.python-tooling.versions."1.1"]
@@ -524,9 +599,24 @@ availability = "consumer"
 payload_digest = "sha256:61631defaf36143fa4862fafae82f404a41187cb72b649aae61fc8f6fb8bc985"
 
 [standards.python-tooling.versions."1.16"]
-channel = "stable"
+channel = "retained"
 availability = "consumer"
 payload_digest = "sha256:60d3a68c9973942b7a92f7affcd3fbac553b3c79c31bcd63b723e1186bd3c734"
+
+[standards.python-tooling.versions."1.17"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:4c5ec078fd033cf3bf14c16f6fbc5b48e58d24ffe03b026b30b1e76b9b0a0950"
+
+[standards.python-tooling.versions."1.18"]
+channel = "retained"
+availability = "consumer"
+payload_digest = "sha256:3b29467ece58b56839d99c6392a00b5b2d16a7331f95198de07154f1ea083efd"
+
+[standards.python-tooling.versions."1.19"]
+channel = "stable"
+availability = "consumer"
+payload_digest = "sha256:0f32019e2f1e922fdb51280768d60a73d7d1531a6a451fdcad37f69954b6bea6"
 
 [standards.standard-bundle-authoring]
 status = "active"

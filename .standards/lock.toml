@@ -1,34 +1,34 @@
 [project_standards]
 schema_version = "1.1"
 catalog = "5"
-release = "5.26.0"
-catalog_digest = "sha256:430bce9c5353c17912e19e463f044b543e019f05807c1537abce4cde2b0caa4f"
+release = "5.31.0"
+catalog_digest = "sha256:d4e34c6937756a8515ee30ecf7f7a7b5af13e49c06584b7fba1e8adea34396d8"
 config_digest = "sha256:fcca5efacec58cea9663df425b512abe26f8ef40276ae4162b4f2d32b9cf40d9"
 
 [standards.agent-handoff]
 requested = "latest"
-resolved = "1.16"
+resolved = "1.19"
 selection = "stable"
-payload_digest = "sha256:c5740e1c40ae3643f3df67014ac1458a78e9d5f1682cdcaa1adcfc2f259d28ff"
+payload_digest = "sha256:137dbffb11b17e499de517e803ba74070b32a89fc8d8e9f7094b2139dc9cdd95"
 effective_config_digest = "sha256:7d8ffcf355d1948151d6988e6b8cb809fcbeae2cc28cd3cd0bcd665563eef80f"
 
 [standards.markdown-tooling]
 requested = "latest"
-resolved = "1.15"
+resolved = "1.17"
 selection = "stable"
-payload_digest = "sha256:aa3e3ae249cf2720355b1b33c987af11a546be4bf456c9e977903e5f9fe00f03"
-effective_config_digest = "sha256:d4c11d743ba7f61ad7af9ccd8465d6d7e662749777853bd9b98aff1cd4c7bbf0"
+payload_digest = "sha256:4234b3d40a583ff460a2f37bab37e466ad1d77ff40823afcbb43b1e0da787ea3"
+effective_config_digest = "sha256:a3ce8e57d3965ffda508be0e8067ed1edd53a6a0d0a8a948c8be11aa53b8dcfe"
 
 [[artifacts]]
 path = ".agents/hooks/agent-handoff/session-start"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "managed"
-semantic_digest = "sha256:8b906e3e4a8e426e5233e05c4208b38e13ae374ce8c0d55cf5363444cc346e02"
-content_digest = "sha256:8b906e3e4a8e426e5233e05c4208b38e13ae374ce8c0d55cf5363444cc346e02"
+semantic_digest = "sha256:288a6621a16cf96ccd73fe1b48130a3cb8949c54a1c17534c157cbc740f446b2"
+content_digest = "sha256:288a6621a16cf96ccd73fe1b48130a3cb8949c54a1c17534c157cbc740f446b2"
 mode = "0755"
 created_container = true
 
@@ -37,7 +37,7 @@ path = ".agents/skills/agent-handoff/SKILL.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "managed"
 semantic_digest = "sha256:82336b73771c0d21b47c45476d6372ec8991c6e707c6cab97a9bdae96ed316b1"
@@ -49,7 +49,7 @@ path = ".agents/skills/agent-handoff/agents/openai.yaml"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "managed"
 semantic_digest = "sha256:1b78fb94b81aad4df0bbf149a6d4c47b887fbe31e19818723bde5579ec33413c"
@@ -61,7 +61,7 @@ path = ".claude/settings.json"
 adapter = "jsonc"
 scope = "keyed-set:/hooks/SessionStart#matcher=startup|resume|clear|compact"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:86c0a62eb0efcfc7dd62b639b088f79629886f867c567a6e2eaf18b9062ff736"
@@ -73,7 +73,7 @@ path = ".claude/skills/agent-handoff/SKILL.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "managed"
 semantic_digest = "sha256:82336b73771c0d21b47c45476d6372ec8991c6e707c6cab97a9bdae96ed316b1"
@@ -85,7 +85,7 @@ path = ".codex/config.toml"
 adapter = "toml"
 scope = "keyed-set:/hooks/SessionStart#matcher=startup|resume|clear|compact"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:b730710515d57f945b9541a89d2ee3c2482a37b4f1781c09fa6b9763ce6bef05"
@@ -98,7 +98,7 @@ adapter = "editorconfig"
 scope = "property:$global#root"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/root"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee"
@@ -111,7 +111,7 @@ adapter = "editorconfig"
 scope = "property:*#charset"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-charset"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:d98383a6cb0943d0f3b771d8bf29de73aac12e12bdcea69140c3cdc493f55b30"
@@ -124,7 +124,7 @@ adapter = "editorconfig"
 scope = "property:*#end_of_line"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-end-of-line"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:c8b65fc15ea0c7911e3abe010ae974bab6d9db25ee4a6a7b4e6adc430f37985b"
@@ -137,7 +137,7 @@ adapter = "editorconfig"
 scope = "property:*#indent_size"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-indent-size"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:cc11310c456c3690d5a74c23aa31cc25b4e74cdae146c71e54ad9dbc1d109fde"
@@ -150,7 +150,7 @@ adapter = "editorconfig"
 scope = "property:*#indent_style"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-indent-style"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:6845cfa533c61a5eafa685e996c9ea37d2c6443cacedb28c3eed0156fcdbc488"
@@ -163,7 +163,7 @@ adapter = "editorconfig"
 scope = "property:*#insert_final_newline"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-final-newline"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee"
@@ -176,7 +176,7 @@ adapter = "editorconfig"
 scope = "property:*#trim_trailing_whitespace"
 owners = ["markdown-tooling"]
 shared_identity = "editorconfig/global-trailing-whitespace"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee"
@@ -188,7 +188,7 @@ path = ".editorconfig"
 adapter = "editorconfig"
 scope = "property:*.md#indent_size"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:cc11310c456c3690d5a74c23aa31cc25b4e74cdae146c71e54ad9dbc1d109fde"
@@ -200,7 +200,7 @@ path = ".editorconfig"
 adapter = "editorconfig"
 scope = "property:*.md#indent_style"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:85bd93ed6b151e5258fb73c81c18d745d1a1b1c418eed9b32f6bba00a75a326a"
@@ -212,7 +212,7 @@ path = ".editorconfig"
 adapter = "editorconfig"
 scope = "property:*.md#trim_trailing_whitespace"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:076de6e730df0b4c3860877a0f619c6ac11f8aefd78313ac793a2a703c026869"
@@ -224,7 +224,7 @@ path = ".editorconfig"
 adapter = "editorconfig"
 scope = "property:*.{yml,yaml}#indent_size"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:cc11310c456c3690d5a74c23aa31cc25b4e74cdae146c71e54ad9dbc1d109fde"
@@ -236,7 +236,7 @@ path = ".editorconfig"
 adapter = "editorconfig"
 scope = "property:*.{yml,yaml}#indent_style"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:85bd93ed6b151e5258fb73c81c18d745d1a1b1c418eed9b32f6bba00a75a326a"
@@ -248,7 +248,7 @@ path = ".prettierrc.json"
 adapter = "whole-file"
 scope = "$file"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "source"
 policy = "managed"
 semantic_digest = "sha256:aa5c52bc44dc778a8842fc0bf5619f1f72f168d9dde297083fbbb0c372467b6b"
@@ -260,7 +260,7 @@ path = ".standards/packages/agent-handoff/policy.toml"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "managed"
 semantic_digest = "sha256:ca67fa9232375073d9dec834af6053057f31069ca83054e61948d2738a6e3e92"
@@ -273,7 +273,7 @@ adapter = "jsonc"
 scope = "set:/recommendations#value=DavidAnson.vscode-markdownlint"
 owners = ["markdown-tooling"]
 shared_identity = "vscode-extension/davidanson-vscode-markdownlint"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:78643a2bac04eb88085f6b65b053bda6607ecc70f2ea57175f03e95f6818ba68"
@@ -286,7 +286,7 @@ adapter = "jsonc"
 scope = "set:/recommendations#value=esbenp.prettier-vscode"
 owners = ["markdown-tooling"]
 shared_identity = "vscode-extension/esbenp-prettier-vscode"
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:a217903a7c1559e838e695fde2214c4626b0e0eaf83f65ad84afbe7f25a2379a"
@@ -298,7 +298,7 @@ path = ".vscode/settings.json"
 adapter = "jsonc"
 scope = "key:/[json]/editor.defaultFormatter"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:a217903a7c1559e838e695fde2214c4626b0e0eaf83f65ad84afbe7f25a2379a"
@@ -310,7 +310,7 @@ path = ".vscode/settings.json"
 adapter = "jsonc"
 scope = "key:/[jsonc]/editor.defaultFormatter"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:a217903a7c1559e838e695fde2214c4626b0e0eaf83f65ad84afbe7f25a2379a"
@@ -322,7 +322,7 @@ path = ".vscode/settings.json"
 adapter = "jsonc"
 scope = "key:/[markdown]/editor.defaultFormatter"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:a217903a7c1559e838e695fde2214c4626b0e0eaf83f65ad84afbe7f25a2379a"
@@ -334,7 +334,7 @@ path = ".vscode/settings.json"
 adapter = "jsonc"
 scope = "key:/[markdown]/editor.formatOnSave"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
@@ -346,7 +346,7 @@ path = ".vscode/settings.json"
 adapter = "jsonc"
 scope = "key:/[yaml]/editor.defaultFormatter"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:a217903a7c1559e838e695fde2214c4626b0e0eaf83f65ad84afbe7f25a2379a"
@@ -358,7 +358,7 @@ path = "AGENTS.md"
 adapter = "markdown-block"
 scope = "block:agent-handoff"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:632f927e3f1b4e9b02ab5d86cfbd4d802fe8079db8bfd77f42a63a92fbdb095d"
@@ -370,11 +370,11 @@ path = "AGENTS.md"
 adapter = "markdown-block"
 scope = "block:markdown-tooling"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
-semantic_digest = "sha256:8c2b4b6bc2e46dc7fb3bbcfd30800a2daed99c268ce030acf7e6745d61741f91"
-content_digest = "sha256:8c2b4b6bc2e46dc7fb3bbcfd30800a2daed99c268ce030acf7e6745d61741f91"
+semantic_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
+content_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
 created_container = false
 
 [[artifacts]]
@@ -382,7 +382,7 @@ path = "CLAUDE.md"
 adapter = "markdown-block"
 scope = "block:agent-handoff"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "provider"
 policy = "managed"
 semantic_digest = "sha256:632f927e3f1b4e9b02ab5d86cfbd4d802fe8079db8bfd77f42a63a92fbdb095d"
@@ -394,11 +394,11 @@ path = "CLAUDE.md"
 adapter = "markdown-block"
 scope = "block:markdown-tooling"
 owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.15" }
+versions = { markdown-tooling = "1.17" }
 provenance = "provider"
 policy = "managed"
-semantic_digest = "sha256:8c2b4b6bc2e46dc7fb3bbcfd30800a2daed99c268ce030acf7e6745d61741f91"
-content_digest = "sha256:8c2b4b6bc2e46dc7fb3bbcfd30800a2daed99c268ce030acf7e6745d61741f91"
+semantic_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
+content_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
 created_container = false
 
 [[artifacts]]
@@ -406,7 +406,7 @@ path = "docs/STATUS.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:a033363eb19c32f87e856e0c0cb5fc12cb0f82d6b42653420379a7ccbe749445"
@@ -418,7 +418,7 @@ path = "docs/TODO.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:fbbfbb72ce66c6c2fe91d6d10786a915c6f30efc8584e468aacb3a4940c3ba3b"
@@ -430,7 +430,7 @@ path = "docs/handoff/architecture.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:66250bb1029fc78e1a6dc7fb35e4a053c66116abf78f1de55d7210333dbb9267"
@@ -442,7 +442,7 @@ path = "docs/handoff/bugs/.gitkeep"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
@@ -454,7 +454,7 @@ path = "docs/handoff/conventions.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:33f67e43b12d3ad12b596d05cab6a7298a858da38ccfbb4d8333014cc43eaf23"
@@ -466,7 +466,7 @@ path = "docs/handoff/credentials.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:cd411fce8e8969b0cb633640dcec55cfe9deed87a6828672a21418853a0d89c7"
@@ -478,7 +478,7 @@ path = "docs/handoff/deployed.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:c23f0230fe846ac429b0979e77f90d4fde689e43a74cce701061a7c331a9181a"
@@ -490,7 +490,7 @@ path = "docs/handoff/sessions/.gitkeep"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
@@ -502,7 +502,7 @@ path = "docs/handoff/specs-plans.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:5fa5e46f3cb3896254e9b34b5a6fe4d0d2688977d7af34d9df174512b7a3c123"
@@ -514,7 +514,7 @@ path = "docs/handoff/state.md"
 adapter = "whole-file"
 scope = "$file"
 owners = ["agent-handoff"]
-versions = { agent-handoff = "1.16" }
+versions = { agent-handoff = "1.19" }
 provenance = "source"
 policy = "create-only"
 semantic_digest = "sha256:22ad50be37ea9206756563171d9d25a276ecf9dec5399c4d484841873685ee97"
