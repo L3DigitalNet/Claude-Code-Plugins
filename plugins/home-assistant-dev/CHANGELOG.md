@@ -2,12 +2,16 @@
 
 All notable changes to the Home Assistant Development Plugin are documented here.
 
-## [Unreleased]
+## [2.2.12] - 2026-12-24
 
 ### Security
 
 - MCP server: update every dependency with an open security alert, among them `@modelcontextprotocol/sdk` 1.32.2, `ws` 8.23.3, `zod` 4.6.7 and `esbuild` 0.28.2, and rebuild `dist/server.bundle.cjs`. The tools and their answers are unchanged.
 - MCP server: the npm `overrides` now stay inside one major version (`^` instead of `>=`), because the open ranges had started to pull in hono 5 and fast-uri 4, which the MCP SDK and ajv do not ask for. `glob` and `minimatch` are overridden for the test tools only, until Jest asks for a fixed version itself.
+
+### Changed
+
+- README, design document and MCP server documentation match the implementation again.
 
 ## [2.2.11] - 2026-07-02
 

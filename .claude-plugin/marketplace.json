@@ -6,7 +6,7 @@
 		{
 			"name": "home-assistant-dev",
 			"description": "Comprehensive Home Assistant integration development toolkit with 27 skills, MCP server for live HA connection, automated validation, example integrations, and project templates",
-			"version": "2.2.11",
+			"version": "2.2.12",
 			"author": { "name": "L3DigitalNet", "url": "https://github.com/L3DigitalNet" },
 			"homepage": "https://github.com/L3DigitalNet/Claude-Code-Plugins/tree/main/plugins/home-assistant-dev",
 			"source": "./plugins/home-assistant-dev"
