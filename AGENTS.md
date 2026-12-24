@@ -1,10 +1,20 @@
-# Codex Instructions for Claude-Code-Plugins
+# Agent instructions for Claude-Code-Plugins
 
 **Session state:** Agent Handoff SessionStart injects `docs/handoff/state.md`; do not reread it when injected. Then use this file and `docs/handoff/conventions.md`.
 
 **Full conventions reference:** [`docs/handoff/conventions.md`](docs/handoff/conventions.md) - LLM-targeted pattern library. Every convention follows the six-field schema (Applies-when / Rule / Code / Why / Sources / Related) with a Quick Reference table at the top for O(1) lookup. Do not introduce new patterns without checking conventions first.
 
 **Detailed review workflows:** [AGENTS.reviews.md](AGENTS.reviews.md) - read this only for review-related tasks (review planning, review sweeps, code/security/test/etc. reviews). The verbose per-review routing, defaults, and orchestrator notes live there.
+
+## Document layout (read on demand)
+
+- `docs/handoff/deployed.md`: deployment truth and what remains
+- `docs/handoff/architecture.md`: repo structure, plugin design principles, marketplace schema
+- `docs/handoff/credentials.md`: credential surfaces
+- `docs/handoff/sessions/`: monthly session logs (grep by date)
+- `docs/handoff/bugs/`: one file per bug (grep by service or tag)
+- `docs/handoff/specs-plans.md`: pointer into `docs/plans/`
+- `plugins/<plugin>/tests/`: per-plugin tests (frameworks by language per `docs/handoff/conventions.md` TEST-001)
 
 ## Repo Purpose
 

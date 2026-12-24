@@ -1,6 +1,7 @@
 [project_standards]
-schema_version = "1.0"
+schema_version = "1.2"
 catalog = "5"
+instruction_files = "agents-md"
 
 [standards.agent-handoff]
 enabled = true

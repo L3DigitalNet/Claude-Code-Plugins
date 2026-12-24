@@ -32,7 +32,7 @@ Human-facing (prose OK):
 
 LLM-facing (terse, scannable, tables > prose, no narrative framing):
 
-- CLAUDE.md, AGENTS.md
+- AGENTS.md
 - docs/handoff/state.md, docs/handoff/deployed.md, docs/handoff/architecture.md, docs/handoff/credentials.md, docs/handoff/conventions.md (v3 handoff layout — `docs/handoff.md` was renamed during the 2026-04-24 migration)
 - `docs/plans/`, `docs/research/`, `docs/superpowers/` (all `.md`)
 - any other file under docs/
@@ -190,8 +190,7 @@ gh release create <name>/vX.Y.Z --title "<name> vX.Y.Z" --notes "See CHANGELOG.m
 **Sources:**
 
 - `BRANCH_PROTECTION.md` (canonical statement of the new rule)
-- `CLAUDE.md` (Branch workflow line)
-- `AGENTS.md` (Codex parallel)
+- `AGENTS.md` (Branch workflow line)
 - session 2026-05-07 (testing-branch retirement + release-pipeline v2.2.0 adaptation)
 
 **Related:** ARCH-001, DOC-002

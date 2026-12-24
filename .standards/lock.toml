@@ -3,7 +3,7 @@ schema_version = "1.1"
 catalog = "5"
 release = "5.31.0"
 catalog_digest = "sha256:d4e34c6937756a8515ee30ecf7f7a7b5af13e49c06584b7fba1e8adea34396d8"
-config_digest = "sha256:fcca5efacec58cea9663df425b512abe26f8ef40276ae4162b4f2d32b9cf40d9"
+config_digest = "sha256:bb8cebdc3c78f80079a09efc0271ce6e45f50f3be8038683dce48df71bb904e1"
 
 [standards.agent-handoff]
 requested = "latest"
@@ -367,30 +367,6 @@ created_container = false
 
 [[artifacts]]
 path = "AGENTS.md"
-adapter = "markdown-block"
-scope = "block:markdown-tooling"
-owners = ["markdown-tooling"]
-versions = { markdown-tooling = "1.17" }
-provenance = "provider"
-policy = "managed"
-semantic_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
-content_digest = "sha256:bd2b17e57734c0e20dd243da6ca957b036c9bbfbd8fa0f2354b5281212409f6e"
-created_container = false
-
-[[artifacts]]
-path = "CLAUDE.md"
-adapter = "markdown-block"
-scope = "block:agent-handoff"
-owners = ["agent-handoff"]
-versions = { agent-handoff = "1.19" }
-provenance = "provider"
-policy = "managed"
-semantic_digest = "sha256:632f927e3f1b4e9b02ab5d86cfbd4d802fe8079db8bfd77f42a63a92fbdb095d"
-content_digest = "sha256:632f927e3f1b4e9b02ab5d86cfbd4d802fe8079db8bfd77f42a63a92fbdb095d"
-created_container = false
-
-[[artifacts]]
-path = "CLAUDE.md"
 adapter = "markdown-block"
 scope = "block:markdown-tooling"
 owners = ["markdown-tooling"]

@@ -230,7 +230,7 @@ Each plugin's tests live under its own [`plugins/<plugin>/tests/`](plugins/) dir
 
 ## Plugin Development
 
-This repository also serves as a development workspace for creating new plugins. See [CLAUDE.md](CLAUDE.md) for architectural guidance and [docs/](docs/) for the full reference.
+This repository also serves as a development workspace for creating new plugins. See [AGENTS.md](AGENTS.md) for architectural guidance and [docs/](docs/) for the full reference.
 
 ### Quick Start
 
@@ -281,7 +281,7 @@ Claude-Code-Plugins/
 ├── scripts/
 │   └── validate-marketplace.sh  # Marketplace validation
 ├── docs/                        # Reference, specifications, templates, and handoff docs
-├── CLAUDE.md                    # Development guidance for AI agents
+├── AGENTS.md                    # Development guidance for AI agents
 └── README.md                    # This file
 ```
 
