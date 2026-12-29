@@ -269,11 +269,11 @@ DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
 }
 
 @test "propagate-wiki reads before it retries an unclear write (0.14.0)" {
-  grep -qF -- 'read the section or the note before you do anything else' "$PROPAGATE_WIKI"
+  grep -qF -- 'first read the section or the note: if your change is there, count it as done' "$PROPAGATE_WIKI"
 }
 
 @test "propagate-wiki reports an unreadable result as unknown (0.14.0)" {
-  grep -qF -- 'never call the note unmodified' "$PROPAGATE_WIKI"
+  grep -qF -- 'with "outcome unknown" if you still can'\''t confirm it; never call the note unmodified' "$PROPAGATE_WIKI"
 }
 
 @test "propagate-wiki acts only on items tagged wiki (0.14.0)" {
@@ -317,7 +317,7 @@ DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
 }
 
 @test "audit-drift reports a failure during the run as partial (0.14.0)" {
-  grep -qF -- 'wiki PARTIAL: <reason>; not checked:' "$AUDIT_DRIFT"
+  grep -qF -- 'write `wiki PARTIAL: <reason>; not checked:' "$AUDIT_DRIFT"
 }
 
 @test "audit-drift keeps confirmed findings when the server fails (0.14.0)" {
@@ -405,7 +405,7 @@ DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
 }
 
 @test "all-skill does not call an incomplete audit clean (0.14.0)" {
-  grep -qF -- 'do not call the audit clean, also with zero findings' "$ALL_SKILL"
+  grep -qF -- 'name what was not checked and do not call the audit clean' "$ALL_SKILL"
 }
 
 @test "drift-skill passes the coverage line on (0.14.0)" {
@@ -413,7 +413,124 @@ DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
 }
 
 @test "drift-skill does not call an incomplete audit clean (0.14.0)" {
-  grep -qF -- 'do not call the audit clean, also with zero findings' "$DRIFT_SKILL"
+  grep -qF -- 'name what was not checked and do not call the audit clean' "$DRIFT_SKILL"
+}
+
+PROPAGATE_NOTION="$PLUGIN_ROOT/agents/up-docs-propagate-notion.md"
+
+@test "all-skill always sends repo the complete tagged summary (0.14.0)" {
+  grep -qF -- 'It always gets the complete tagged summary, also with zero routed items' "$ALL_SKILL"
+}
+
+@test "propagate-notion searches only for the selected items (0.14.0)" {
+  grep -qF -- 'for each extractable name in the selected items' "$PROPAGATE_NOTION"
+}
+
+@test "propagate-notion edits only for the selected items (0.14.0)" {
+  grep -qF -- '3. For each selected item' "$PROPAGATE_NOTION"
+}
+
+@test "propagate-repo edits only for the selected items (0.14.0)" {
+  grep -qF -- '5. For each remaining selected item' "$PROPAGATE_REPO"
+}
+
+@test "propagate-wiki uses BLOCKED in the pre-flight only (0.14.0)" {
+  grep -qF -- 'BLOCKED is a pre-flight result only' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki gives each write its own row (0.14.0)" {
+  grep -qF -- 'Give each write its own row' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-notion gives each write its own row (0.14.0)" {
+  grep -qF -- 'Give each write its own row' "$PROPAGATE_NOTION"
+}
+
+@test "summary-report template counts rows, not pages (0.14.0)" {
+  grep -qF -- 'one page can have an Updated and a FAILED row; totals count rows' "$PLUGIN_ROOT/templates/summary-report.md"
+}
+
+@test "propagate-wiki has one retry per operation (0.14.0)" {
+  grep -qF -- 'each operation has one retry in total' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki reads once more after an unclear retry (0.14.0)" {
+  grep -qF -- 'After an unclear retry, read once more.' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-notion has one retry per operation (0.14.0)" {
+  grep -qF -- 'operation has one retry in total' "$PROPAGATE_NOTION"
+}
+
+@test "propagate-notion fetches before it retries an unclear write (0.14.0)" {
+  grep -qF -- 'first fetch the page, or for a create its parent' "$PROPAGATE_NOTION"
+}
+
+@test "propagate-notion fetches once more after an unclear retry (0.14.0)" {
+  grep -qF -- 'After an unclear retry, fetch once more.' "$PROPAGATE_NOTION"
+}
+
+@test "propagate-notion reports an unconfirmed write as unknown (0.14.0)" {
+  grep -qF -- 'with "outcome unknown" if you still' "$PROPAGATE_NOTION"
+}
+
+@test "audit-drift has a variable coverage state for each layer (0.14.0)" {
+  grep -qF -- '**Coverage:** repo <state> | wiki <state> | notion <state>' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift can report the repo as blocked or partial (0.14.0)" {
+  grep -qF -- 'The same holds for the repo and Notion: BLOCKED if' "$AUDIT_DRIFT"
+}
+
+@test "all-skill says no drift only with zero findings (0.14.0)" {
+  grep -qF -- 'Only with zero findings, add that no drift was found' "$ALL_SKILL"
+}
+
+@test "drift-skill says no drift only with zero findings (0.14.0)" {
+  grep -qF -- 'Only with zero findings, add that no drift was found' "$DRIFT_SKILL"
+}
+
+@test "audit-drift lists the scope after the probe (0.14.0)" {
+  grep -qF -- 'with `bm_find` or `bm_list` after the probe' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift limits every pass to the requested scope (0.14.0)" {
+  grep -qF -- 'A requested scope limits every pass' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift limits the narrowed passes to the requested scope (0.14.0)" {
+  grep -qF -- 'A requested scope limits this union too.' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift does not audit a link target outside the scope (0.14.0)" {
+  grep -qF -- 'but do not audit that note' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift keeps an SSH failure a failure (0.14.0)" {
+  grep -qF -- 'An SSH failure (255) stays a failure' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift does not take a helper error for live state (0.14.0)" {
+  grep -qF -- 'from server-inspect.sh does not prove live state' "$AUDIT_DRIFT"
+}
+
+@test "every item in the summary template has a Layers line (0.14.0)" {
+  areas=$(grep -c '^- \*\*Affected area:' "$SUMMARY")
+  [ "$areas" -ge 2 ]
+  [ "$(grep -c '^- \*\*Layers:' "$SUMMARY")" -eq "$areas" ]
+}
+
+@test "every example item of a propagator has a Layers line (0.14.0)" {
+  for f in "$PROPAGATE_REPO" "$PROPAGATE_WIKI" "$PROPAGATE_NOTION"; do
+    areas=$(grep -c '^     - Affected area:' "$f")
+    [ "$areas" -ge 4 ]
+    [ "$(grep -A1 '^     - Affected area:' "$f" | grep -c '^     - Layers:')" -eq "$areas" ]
+  done
+}
+
+@test "no skill sends an agent an empty summary (0.14.0)" {
+  run grep -rn 'explicitly empty summary' "$PLUGIN_ROOT/skills" "$PLUGIN_ROOT/agents"
+  [ "$status" -eq 1 ]
 }
 
 @test "no prompt allows a low-confidence finding without evidence (0.14.0)" {

@@ -3,8 +3,10 @@
 #
 # RUNTIME CONTRACT:
 #   Receives PostToolUse JSON on stdin per Claude Code hook contract:
-#     {"tool_name": "Bash", "tool_input": {...}, "tool_response": {...}, ...}
-#   Appends one redacted JSON line per Bash invocation to ${UP_DOCS_TRANSCRIPT_LOG}.
+#     {"tool_name": "Bash", "tool_input": {...},
+#      "tool_response": {"stdout": ..., "stderr": ..., "interrupted": ...}, ...}
+#   Appends one redacted JSON line per successful Bash call to ${UP_DOCS_TRANSCRIPT_LOG}.
+#   A call that exits non-zero fires PostToolUseFailure, not this hook, so it is absent.
 #   Exits 0 always — hooks must not block tool execution on capture failure.
 #
 # SAFETY CONTRACT (read this if changing this script):
@@ -19,7 +21,7 @@
 #      password=, token=, sk-ant-) are redacted BEFORE write. Even with
 #      mode 600 and per-session log paths, secrets in plaintext at rest
 #      are a known attack surface (CVE-2025-59536, GH-44868).
-#   5. OUTPUT TRUNCATION: tool_response.output is truncated to 4 KiB before
+#   5. OUTPUT TRUNCATION: the recorded output is truncated to 4 KiB before
 #      write. Transcript-grounding only needs distinctive substrings, not
 #      full output.
 #   6. SESSION CLEANUP: this script does NOT clean up the log file. Set

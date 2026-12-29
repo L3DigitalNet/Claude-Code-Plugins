@@ -51,14 +51,17 @@ try:
 except Exception:
     sys.exit(0)  # fail open
 
-# tool_response can be a string OR an object with .output / .isError
+# For Bash, PostToolUse sends an object with stdout, stderr and interrupted, and
+# no exit status: a call that exits non-zero goes to PostToolUseFailure instead,
+# which this plugin does not hook, so it is never recorded here. The hook
+# reference also says that a failed call's tool_response is a string.
 resp = data.get("tool_response", {})
 if isinstance(resp, dict):
-    output = resp.get("output", "") or ""
-    is_error = bool(resp.get("isError", False))
+    output = "\n".join(s for s in (resp.get("stdout"), resp.get("stderr")) if s)
+    is_error = bool(resp.get("interrupted", False))
 else:
     output = str(resp)
-    is_error = False
+    is_error = True
 
 # Truncate with 4 KiB slack BEFORE redaction (keeps the regexes cheap on huge
 # logs), then cut to the final 4 KiB AFTER redaction (in the entry below) —

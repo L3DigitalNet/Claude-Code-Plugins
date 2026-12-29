@@ -7,20 +7,21 @@ CR-003 contract:
       - record["command"] is identical to evidence.command, which is not empty.
         A substring match would let a fragment such as "ssh" stand for any call,
         and would not absorb a difference in quoting, AND
-      - record["is_error"] is False: the output of a failed call proves nothing, AND
+      - record["is_error"] is False: the output of an interrupted call proves nothing
+        (a call that exits non-zero is never recorded), AND
       - record["output"] contains evidence.expected_output_signature as a literal
         substring.
     If evidence.source_tool_use_id is set, the search is restricted to the record
     with that tool_use_id (single record).
 
-    Findings with confidence='unverifiable' are skipped (their evidence is nullable).
+    Findings with confidence='unverifiable' must have null evidence; no other may.
 
 Usage:
     python3 verify_evidence_grounded.py <auditor-report.json> <transcript.jsonl>
 
 Exit:
-    0 = every non-unverifiable finding is grounded
-    1 = at least one fabrication detected (details printed to stdout as JSON)
+    0 = every finding is grounded, or unverifiable with null evidence
+    1 = at least one finding is not grounded (details printed to stdout as JSON)
     2 = bad arguments or malformed input
 """
 from __future__ import annotations
@@ -73,9 +74,14 @@ def verify(report_path: str, transcript_path: str) -> int:
     transcript = load_transcript(transcript_path)
     violations: list[dict[str, Any]] = []
     for finding in report.get("findings", []):
-        if finding.get("confidence") == "unverifiable":
-            continue
         ev = finding.get("evidence")
+        if finding.get("confidence") == "unverifiable":
+            if ev is not None:
+                violations.append({
+                    "finding_id": finding.get("id"),
+                    "reason": "confidence is unverifiable but evidence is not null",
+                })
+            continue
         if ev is None:
             violations.append({
                 "finding_id": finding.get("id"),
@@ -97,11 +103,11 @@ def verify(report_path: str, transcript_path: str) -> int:
                 "source_tool_use_id": ev.get("source_tool_use_id"),
                 "reason": (
                     "no successful transcript record matches both the command and the "
-                    "expected output signature — evidence is fabricated or output contradicts claim"
+                    "expected output signature — evidence is not grounded"
                 ),
             })
     if violations:
-        print(json.dumps({"fabrications": violations}, indent=2))
+        print(json.dumps({"not_grounded": violations}, indent=2))
         return 1
     print("evidence grounded")
     return 0

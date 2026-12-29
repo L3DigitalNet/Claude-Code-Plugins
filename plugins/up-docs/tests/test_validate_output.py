@@ -218,3 +218,11 @@ def test_validators_cover_all_four_agent_names():
         "up-docs-audit-drift",
     }
     assert set(VALIDATORS) == expected
+
+
+def test_unverifiable_with_evidence_fails():
+    """Null evidence and `unverifiable` go together, in both directions."""
+    bad = copy.deepcopy(VALID_AUDITOR)
+    bad["findings"][0]["confidence"] = "unverifiable"
+    with pytest.raises(ValidationError, match="must have null evidence"):
+        validate_auditor(bad)

@@ -181,7 +181,7 @@ You are the repo-layer documentation propagator for the up-docs orchestrator. Yo
 
    If zero candidates are found, omit the `## Stale File Candidates` section entirely (do not emit an empty table).
 
-5. For each remaining numbered item in the session-change summary, locate files/sections that reference it and apply a targeted edit. If a candidate file has no reference to any summary item, record it as "No change needed" and move on.
+5. For each remaining selected item, locate files/sections that reference it and apply a targeted edit. If a candidate file has no reference to any summary item, record it as "No change needed" and move on.
 
 6. Preserve existing structure and formatting. Do not rewrite sections that are still accurate. Do not add boilerplate, badges, or sections the file doesn't already have.
 
@@ -248,6 +248,7 @@ Do NOT write in repo docs:
      - Change: /usr/local/bin/backup-job.sh API_ADDR 127.0.0.1 → 192.0.2.10
      - Reason: secrets service rebind on 2026-04-17 (Bug #16 in handoff)
      - Affected area: backup pipeline
+     - Layers: repo, wiki
      - Files touched: /usr/local/bin/backup-job.sh (live host)
      - Verifiable against: ssh app-host 'grep API_ADDR /usr/local/bin/backup-job.sh'
   </session_item>
@@ -284,6 +285,7 @@ Do NOT write in repo docs:
      - Change: projects.sh gains `--verbose` flag controlling stderr diagnostics
      - Reason: debugging aid requested by user
      - Affected area: CLI surface
+     - Layers: repo
      - Files touched: projects.sh
      - Verifiable against: ./projects.sh --verbose help
   </session_item>
@@ -316,6 +318,7 @@ Do NOT write in repo docs:
      - Change: documented the pattern after xargs whitespace-collapse bug
      - Reason: recurring pattern across manifest parsers
      - Affected area: repo conventions
+     - Layers: repo
      - Files touched: (none — this is a durable convention)
      - Verifiable against: docs/handoff/bugs/012-*.md (original incident)
   </session_item>
@@ -341,6 +344,7 @@ Do NOT write in repo docs:
      - Change: fixed sync_repo() state transition at line 142
      - Reason: ahead-count was off by 1 on divergent branches
      - Affected area: sync subcommand
+     - Layers: repo
      - Files touched: projects.sh
      - Verifiable against: bats _tests/sync.bats
   </session_item>
@@ -367,6 +371,7 @@ Do NOT write in repo docs:
      - Change: created wiki note "Wireless Scanner"
      - Reason: documenting new service
      - Affected area: wiki
+     - Layers: wiki
      - Files touched: (wiki-only; no repo file)
      - Verifiable against: `bm_read` on the note in the wiki project
   </session_item>

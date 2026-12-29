@@ -93,7 +93,7 @@ def test_command_ran_but_output_contradicts_fails(tmp_path):
     rc, out = run_verify(tmp_path, report, transcript)
     assert rc == 1
     parsed = json.loads(out)
-    assert parsed["fabrications"][0]["finding_id"] == 1
+    assert parsed["not_grounded"][0]["finding_id"] == 1
 
 
 def test_command_never_ran_fails(tmp_path):
@@ -112,7 +112,7 @@ def test_command_never_ran_fails(tmp_path):
     rc, out = run_verify(tmp_path, report, transcript)
     assert rc == 1
     parsed = json.loads(out)
-    assert parsed["fabrications"][0]["finding_id"] == 1
+    assert parsed["not_grounded"][0]["finding_id"] == 1
 
 
 def verify_one(tmp_path, evidence_command: str, **record) -> int:
@@ -168,7 +168,7 @@ def test_source_tool_use_id_narrows_search(tmp_path):
          "command": "ls /tmp", "output": "junk", "is_error": False},
     ]
     rc, _ = run_verify(tmp_path, report, transcript)
-    # tu_target's command doesn't contain 'echo hi' — fabrication
+    # tu_target's command doesn't contain 'echo hi', so it is not grounded
     assert rc == 1
 
 
@@ -203,7 +203,7 @@ def test_high_confidence_with_null_evidence_fails(tmp_path):
     rc, out = run_verify(tmp_path, report, [])
     assert rc == 1
     parsed = json.loads(out)
-    assert "evidence is null" in parsed["fabrications"][0]["reason"]
+    assert "evidence is null" in parsed["not_grounded"][0]["reason"]
 
 
 def test_malformed_transcript_lines_skipped(tmp_path):
@@ -225,3 +225,11 @@ def test_malformed_transcript_lines_skipped(tmp_path):
         capture_output=True, text=True,
     )
     assert proc.returncode == 0
+
+
+def test_unverifiable_finding_with_evidence_fails(tmp_path):
+    """Otherwise an invented command could travel in a finding that nothing checks."""
+    report = {**BASE_REPORT, "findings": [make_finding("x", "y", confidence="unverifiable")]}
+    rc, out = run_verify(tmp_path, report, [])
+    assert rc == 1
+    assert "not null" in json.loads(out)["not_grounded"][0]["reason"]

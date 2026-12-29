@@ -91,7 +91,7 @@ If the wiki layer has routed items but no project is set, do not dispatch its pr
 
 **Two exceptions to the zero-item skip:**
 
-- **The repo propagator is ALWAYS dispatched, even with zero routed items.** Its mandatory live-state audit (`docs/handoff/state.md`, `docs/handoff/conventions.md`, the monthly session-log append) and stale-file scan run on every invocation regardless of session scope — skipping it would break the session-end handoff guarantee. With zero routed items, pass it an explicitly empty summary ("no repo-routed items this session — run the mandatory audit and stale scan only"). The skip rule applies only to **wiki** and **notion**.
+- **The repo propagator is ALWAYS dispatched, even with zero routed items.** Its mandatory live-state audit (`docs/handoff/state.md`, `docs/handoff/conventions.md`, the monthly session-log append) and stale-file scan run on every invocation regardless of session scope — skipping it would break the session-end handoff guarantee. It always gets the complete tagged summary, also with zero routed items: the audit and the session log cover work in every layer. The skip rule applies only to **wiki** and **notion**.
 - The auditor — Step 4 still **audits all three layers** regardless of which propagators ran.
 
 Invoke each propagator being dispatched (from the ≥1-routed-item set above) **in a single message, one Agent call each,** so they run concurrently (the tool was called `Task` before Claude Code v2.1.63 and still accepts that name as an alias). Each receives the session-change summary as the stable front of its prompt; layer-specific detail goes at the end (cache-friendly structure).
@@ -124,7 +124,7 @@ Once all dispatched propagators return, invoke the auditor via the Agent tool wi
 
 The auditor returns **both** a JSON findings block and a markdown findings table. It is read-only: it does not fix.
 
-Pass its `**Coverage:**` line on verbatim, directly above the findings table. If a layer is BLOCKED or PARTIAL there, do not call the audit clean, also with zero findings: say that no drift was found in what was checked, and name what was not checked.
+Pass its `**Coverage:**` line on verbatim, directly above the findings table. If a layer is BLOCKED or PARTIAL there, name what was not checked and do not call the audit clean. Only with zero findings, add that no drift was found in what was checked.
 
 If the auditor emits an `⚠ ESCALATION RECOMMENDED` block, include it in the combined report verbatim.
 

@@ -23,7 +23,7 @@ Use this template for the final output of every /up-docs command.
 
 - "Layer" is one of: Repo, Wiki, Notion, or All (with sub-sections per layer)
 - "Context" derives from git diff and session activity, not user input
-- Every page or file examined gets a row, even if no change was needed
+- Every page or file examined gets a row, even if no change was needed. Each write to it has its own row, so one page can have an Updated and a FAILED row; totals count rows
 - Action is exactly one of: Created, Updated, No change needed, FAILED
 - FAILED rows carry a one-sentence reason (e.g., "Checksum mismatch; retry exhausted") so the orchestrator can surface it clearly in the combined report
 - Summary of Changes is one sentence max

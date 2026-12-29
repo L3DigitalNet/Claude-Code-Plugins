@@ -12,7 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The drift auditor reads the wiki through read-only Basic Memory calls. A wiki finding that no Bash command can prove, such as a dead link between notes, is reported as `unverifiable`, because the evidence transcript records Bash calls only.
 - The report heading of the wiki layer is `Wiki`. Commands, the layer name `wiki`, and the output schemas are unchanged.
 - One evidence rule for the drift auditor: without output from a successful Bash command, a finding is `unverifiable` with `evidence: null`. `low` no longer means "no evidence", which the schema always rejected.
-- `tests/verify_evidence_grounded.py` accepts only the identical, non-empty command from a call that succeeded. It used to accept any fragment of a command, and failed calls.
+- `tests/verify_evidence_grounded.py` accepts only the identical, non-empty command from a call that succeeded. It used to accept any fragment of a command, and failed calls. It reports `not_grounded` instead of `fabrications`.
+- `unverifiable` and `evidence: null` go together in both directions; both validators reject one without the other.
+- The wiki and Notion propagators give each write its own row and one retry, read back before they retry a write that got no clear answer, and report `outcome unknown` when they can't confirm it.
 - `/up-docs:all` keeps every row and total of a layer with FAILED rows and calls a mixed result `partial`; `not updated` means that nothing was written.
 
 ### Added
@@ -23,8 +25,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The audit report has a `Coverage:` line that says for each layer whether it was checked, `BLOCKED` or `PARTIAL`. Zero findings with an unchecked layer is not reported as clean.
 - The auditor no longer reports "validator absent" when the handoff layout validator is there and finds problems.
 - `/up-docs:drift` without session changes starts from the notes in the requested scope.
-- The wiki propagator checks the topic after a create collision, and reads the note before it retries a write that got no clear answer.
+- The wiki propagator checks the topic after a create collision.
+- The auditor has probes that turn an absent value or a stopped service into evidence, while an SSH failure stays a failure.
+- A requested drift scope limits every pass.
 - A test that fails when internal details appear anywhere in the plugin: host names, paths and container numbers of the old wiki, and private addresses, host and guest names, container numbers and home paths in examples.
+
+### Fixed
+
+- The evidence transcript recorded every Bash output as empty, because it read a field that Claude Code does not send. It now records `stdout` and `stderr`.
 
 ### Removed
 

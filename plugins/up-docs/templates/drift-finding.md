@@ -18,7 +18,7 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 			"destructive_fix": false,
 			"evidence": {
 				"command": "<exact tool_input.command you ran to verify this finding>",
-				"expected_output_signature": "<distinctive substring literally observed in tool_response.output>",
+				"expected_output_signature": "<distinctive substring literally observed in the command's output>",
 				"source_tool_use_id": "<tool_use_id of that call, if identifiable — optional>"
 			}
 		}
@@ -43,10 +43,10 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 | `page` | Human-readable page title (wiki note, Notion) or file path (repo). |
 | `page_id` | Machine ID for wiki (the note's permalink) and Notion; `null` for repo. Used by downstream propagators to target the right page. |
 | `stale_line` | Exact text currently in the doc. Do not paraphrase. This is what a propagator will match against. The one exception is a secret value: write `[REDACTED]` for it. |
-| `should_say` | What the line should be. If unknown, copy `stale_line` and lower `confidence` accordingly. |
+| `should_say` | What the line should be. If unknown, copy `stale_line` and give the reason in the context line. |
 | `confidence` | `"high"` = verified against live state; `"medium"` = verified against another doc or the session summary; `"low"` = Bash output supports it only weakly; `"unverifiable"` = no qualifying Bash output. The first three always need evidence. |
 | `destructive_fix` | `true` if the fix would require page deletion, bulk page or directory restructuring, or anything that can't be cleanly undone. |
-| `evidence` | **Structured object**, not a free-form string: `{command, expected_output_signature, source_tool_use_id?}`. `command` = the exact `tool_input.command` you ran; `expected_output_signature` = a distinctive substring you literally observed in that call's `tool_response.output` (never summarized, paraphrased, or inferred); `source_tool_use_id` is optional. No qualifying Bash output means `confidence: "unverifiable"` and `evidence: null`. That covers a failed command, an unreachable host, and findings that rest only on successful MCP calls. A non-null object is required for `low`, `medium`, and `high`. **Never fabricate** — `validate_output.py` rejects string-form evidence at parse time, and `verify_evidence_grounded.py` rejects any signature absent from the captured transcript. See the agent prompt's `<verification_discipline>` block. |
+| `evidence` | **Structured object**, not a free-form string: `{command, expected_output_signature, source_tool_use_id?}`. `command` = the exact `tool_input.command` you ran; `expected_output_signature` = a distinctive substring you literally observed in that call's output (never summarized, paraphrased, or inferred); `source_tool_use_id` is optional. No qualifying Bash output means `confidence: "unverifiable"` and `evidence: null`. That covers a failed command, an unreachable host, and findings that rest only on successful MCP calls. A non-null object is required for `low`, `medium`, and `high`. **Never fabricate** — `validate_output.py` rejects string-form evidence at parse time, and `verify_evidence_grounded.py` rejects any signature absent from the captured transcript; both enforce the null rule in both directions. See the agent prompt's `<verification_discipline>` block. |
 
 ## Markdown Form (rendered for user)
 
@@ -55,7 +55,7 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 
 **Context:** <1-2 sentences about what was scanned and why>
 
-**Coverage:** repo checked | wiki BLOCKED: no Basic Memory project set | notion checked
+**Coverage:** repo checked | wiki PARTIAL: server stopped answering; not checked: systems/ | notion checked
 
 | # | Layer | Page | Stale Content | Should Say | Confidence |
 | --- | --- | --- | --- | --- | --- |

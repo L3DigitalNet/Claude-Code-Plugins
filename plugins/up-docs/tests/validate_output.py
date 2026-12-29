@@ -24,7 +24,7 @@ Design notes:
       string. A fabricated evidence string ("ssh host returned 1.0.0")
       can't satisfy the schema. The verifier (verify_evidence_grounded.py)
       enforces that `expected_output_signature` actually appears in
-      `tool_response.output`, not in `tool_input` (CR-003).
+      the command's output, not in `tool_input` (CR-003).
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ class Evidence(BaseModel):
     `command`: the exact tool_input.command string the auditor expected to
         run. Verifier matches this against transcript tool_input commands.
     `expected_output_signature`: a distinctive substring the auditor expects
-        to find in tool_response.output. Verifier requires this to appear in
+        to find in the command's output. Verifier requires this to appear in
         the OUTPUT (not the union), so an auditor that ran a command but
         misread the output cannot evade detection.
     `source_tool_use_id`: optional. If the auditor recorded which tool_use_id
@@ -156,14 +156,16 @@ class Finding(BaseModel):
     should_say: str
     confidence: Literal["high", "medium", "low", "unverifiable"]
     destructive_fix: bool
-    evidence: Evidence | None  # None only when confidence='unverifiable' and command failed
+    evidence: Evidence | None  # None if and only if confidence='unverifiable'
 
     @field_validator("evidence")
     @classmethod
-    def evidence_required_unless_unverifiable(cls, v, info):
+    def evidence_is_null_iff_unverifiable(cls, v, info):
         confidence = info.data.get("confidence")
         if confidence == "unverifiable":
-            return v  # None or Evidence with command failed-style signature both ok
+            if v is not None:
+                raise ValueError("Finding with confidence='unverifiable' must have null evidence")
+            return v
         if v is None:
             raise ValueError(
                 f"Finding with confidence={confidence!r} must have a non-null evidence object"

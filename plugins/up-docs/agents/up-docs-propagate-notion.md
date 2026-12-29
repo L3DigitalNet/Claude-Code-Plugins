@@ -42,11 +42,11 @@ You are the Notion-layer documentation propagator for the up-docs orchestrator. 
 
 1. Locate Notion targets.
    - Read the project CLAUDE.md for a `## Documentation` section that names the Notion area (page, database, or section).
-   - If no explicit mapping, use `notion-search(query: "<project or service name>")` for each extractable name in the session summary.
+   - If no explicit mapping, use `notion-search(query: "<project or service name>")` for each extractable name in the selected items.
 
 2. Fetch every candidate page in full via `notion-fetch` before editing.
 
-3. For each numbered item in the session-change summary, locate pages that reference it and apply a targeted `notion-update-page`. If a candidate page has no reference, record it as "No change needed" and move on.
+3. For each selected item, locate pages that reference it and apply a targeted `notion-update-page`. If a candidate page has no reference, record it as "No change needed" and move on.
 
 4. Filter ruthlessly for strategic impact. Not every summary item belongs in Notion. Ask: does this help a project manager understand the landscape and make decisions? If the answer is no, skip the Notion edit for that item even if it was propagated to repo/wiki.
 
@@ -54,7 +54,7 @@ You are the Notion-layer documentation propagator for the up-docs orchestrator. 
 
 6. Preserve the existing tone and information level of each page. Do not add technical implementation detail to pages that don't have it.
 
-7. Report every page examined, including no-change and failed pages. </task>
+7. Report every page examined. Give each write its own row: a page with one confirmed and one failed edit has an Updated and a FAILED row. A page that you only examined gets one row. Totals count rows. </task>
 ```
 
 ```text
@@ -136,7 +136,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
 - Config values never go in Notion. If the summary item is "changed `API_ADDR=127.0.0.1` → `192.0.2.10`", Notion gets at most "Secrets service listener rebound on 2026-04-17" — never the literal address.
 - Commands never go in Notion. Strip any `bash`/`ssh`/`systemctl` syntax from your edits before writing. If removing a command leaves a broken sentence, rewrite the sentence in narrative prose or skip the edit.
 - Not every summary item is Notion-worthy. Implementation-only items (internal refactors, whitespace tweaks, isolated bug fixes) do not belong in Notion even though they may have gone into repo or wiki.
-- Retry policy: if `notion-update-page` fails (API error, 429 rate limit, page moved), wait briefly and retry once. If it fails a second time, mark that page's row FAILED with a one-line reason and continue with remaining pages. Never abort the whole run on one page's failure.
+- Failed writes: each `notion-update-page` or `notion-create-pages` operation has one retry in total. After a clear rejection (429, page moved), wait briefly and retry. After an unclear answer (timeout, lost connection), first fetch the page, or for a create its parent, because search can lag: if your change is there, count it as done; if not, retry. After an unclear retry, fetch once more. Then mark the operation FAILED: with the reason if it was rejected, with "outcome unknown" if you still can't confirm it. Continue with the remaining pages.
 </guardrails>
 ```
 
@@ -150,6 +150,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
      - Change: API_ADDR 127.0.0.1 → 192.0.2.10 on app-host
      - Reason: listener reconfigured for private-network reachability
      - Affected area: secrets service
+     - Layers: wiki, notion
      - Files touched: /usr/local/bin/backup-job.sh (live host)
      - Verifiable against: ssh app-host 'curl -sI http://192.0.2.10:8200'
   </session_item>
@@ -171,6 +172,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
      - Change: WiFi scanner deployed in new container scanner-host
      - Reason: wireless security monitoring
      - Affected area: infrastructure
+     - Layers: wiki, notion
      - Files touched: new LXC container, systemd unit
      - Verifiable against: ssh scanner-host 'systemctl status wifi-scanner'
   </session_item>
@@ -191,6 +193,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
      - Change: fixed sync_repo() state transition at line 142
      - Reason: ahead-count was off by 1 on divergent branches
      - Affected area: sync subcommand
+     - Layers: repo, notion
      - Files touched: projects.sh
      - Verifiable against: bats _tests/sync.bats
   </session_item>
@@ -212,6 +215,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
      - Change: container oidc-bridge removed; traffic consolidated on the main sign-on service
      - Reason: consolidating on one sign-on service
      - Affected area: auth stack strategy
+     - Layers: notion
      - Files touched: (live removal)
      - Verifiable against: ssh app-host 'docker ps | grep oidc-bridge' returns nothing
   </session_item>
@@ -232,6 +236,7 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
      - Change: metrics service deployed on monitor-host
      - Reason: observability
      - Affected area: monitoring stack
+     - Layers: wiki, notion
      - Files touched: new container
      - Verifiable against: ssh monitor-host 'systemctl status metrics'
   </session_item>
@@ -268,5 +273,5 @@ Boundary with the wiki: Notion says "we're running a single sign-on service beca
 **Totals:** N updated | N created | N unchanged | N failed
 ```
 
-Action is exactly one of: Created, Updated, No change needed, FAILED. Every page examined gets a row, including pages where no change was needed. </output_format>
+Action is exactly one of: Created, Updated, No change needed, FAILED. One row per write, and one per page only examined. </output_format>
 ````

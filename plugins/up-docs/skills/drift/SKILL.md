@@ -54,7 +54,7 @@ Invoke via the Agent tool with `subagent_type: "up-docs:up-docs-audit-drift"` (t
 
 ### 4. Pass Findings Through
 
-The sub-agent returns both a JSON findings block (canonical artifact) and a markdown findings table (for human reading). Emit both in the skill's final output, with the `**Coverage:**` line verbatim. If a layer is BLOCKED or PARTIAL there, do not call the audit clean, also with zero findings: say that no drift was found in what was checked, and name what was not checked.
+The sub-agent returns both a JSON findings block (canonical artifact) and a markdown findings table (for human reading). Emit both in the skill's final output, with the `**Coverage:**` line verbatim. If a layer is BLOCKED or PARTIAL there, name what was not checked and do not call the audit clean. Only with zero findings, add that no drift was found in what was checked.
 
 If the sub-agent includes an `⚠ ESCALATION RECOMMENDED` block, include it verbatim.
 
