@@ -36,7 +36,7 @@ Combine with conversation history.
 
 ### 2. Build the Session-Change Summary
 
-Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template, with the project from Step 0 on the `Wiki project:` line. Focus on items that have implementation-reference depth (configs, procedures, integration points) — the sub-agent filters further on its own. Never put a secret value in the summary.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template, with the project from Step 0 on the `Wiki project:` line. Focus on items that have implementation-reference depth (configs, procedures, integration points) — the sub-agent filters further on its own. A secret value never goes into the summary: write only its name or path.
 
 ### 3. Dispatch `up-docs-propagate-wiki`
 

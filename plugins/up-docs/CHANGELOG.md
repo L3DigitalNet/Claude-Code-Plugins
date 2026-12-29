@@ -10,12 +10,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - The wiki layer works with [Basic Memory](https://basicmemory.com) over MCP. It no longer uses a Git repository over SSH, and there is no fallback to SSH. `up-docs-propagate-wiki` has only the Basic Memory tools: it edits existing notes by preference, guards each edit with the note's checksum, creates a note only when none fits, and has no tool to delete or move one.
 - The drift auditor reads the wiki through read-only Basic Memory calls. A wiki finding that no Bash command can prove, such as a dead link between notes, is reported as `unverifiable`, because the evidence transcript records Bash calls only.
-- The report heading of the wiki layer is `Wiki`. Commands, the layer name `wiki` in the output schemas, and the validators are unchanged.
+- The report heading of the wiki layer is `Wiki`. Commands, the layer name `wiki`, and the output schemas are unchanged.
+- One evidence rule for the drift auditor: without output from a successful Bash command, a finding is `unverifiable` with `evidence: null`. `low` no longer means "no evidence", which the schema always rejected.
+- `tests/verify_evidence_grounded.py` accepts only the identical, non-empty command from a call that succeeded. It used to accept any fragment of a command, and failed calls.
+- `/up-docs:all` keeps every row and total of a layer with FAILED rows and calls a mixed result `partial`; `not updated` means that nothing was written.
 
 ### Added
 
 - `UP_DOCS_BM_PROJECT` names the Basic Memory project of the wiki layer; a project that the user names in the session wins over it. There is no default. Without a project, or without the MCP server `basic-memory`, the wiki layer reports `BLOCKED` with the reason and writes nothing; the other layers still run.
-- The session-change summary has a `Wiki project:` line.
+- The session-change summary has a `Wiki project:` line and, in `/up-docs:all`, a `Layers:` line per item. Each propagator acts only on the items that name its layer.
+- A secret value never goes into the session-change summary, only its name or path; the auditor uses no secret in a query, finding or evidence.
+- The audit report has a `Coverage:` line that says for each layer whether it was checked, `BLOCKED` or `PARTIAL`. Zero findings with an unchecked layer is not reported as clean.
+- `/up-docs:drift` without session changes starts from the notes in the requested scope.
+- The wiki propagator checks the topic after a create collision, and reads the note before it retries a write that got no clear answer.
 - A test that fails when internal details appear anywhere in the plugin: host names, paths and container numbers of the old wiki, and private addresses, host and guest names, container numbers and home paths in examples.
 
 ### Removed

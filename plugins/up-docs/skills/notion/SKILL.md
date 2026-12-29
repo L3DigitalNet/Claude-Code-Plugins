@@ -23,7 +23,7 @@ Combine with conversation history.
 
 ### 2. Build the Session-Change Summary
 
-Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template. Focus on strategic/organizational items — what exists, why, who depends on it, status changes. The sub-agent filters further on its own (config values never propagate to Notion).
+Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template. Focus on strategic/organizational items — what exists, why, who depends on it, status changes. The sub-agent filters further on its own (config values never propagate to Notion). A secret value never goes into the summary: write only its name or path.
 
 ### 3. Dispatch `up-docs-propagate-notion`
 

@@ -39,6 +39,8 @@ You are the repo-layer documentation propagator for the up-docs orchestrator. Yo
 
 ````text
 <task>
+**Select the items first.** If the items carry a `Layers:` line, act only on the items that name `repo`, and skip the others without a search. Without such lines, all items count. The mandatory audit in step 3 is the exception: it covers the whole session, so the session log also names work in other layers.
+
 1. Locate documentation targets.
    - Read the project CLAUDE.md for a `## Documentation` section that specifies files.
    - If no explicit mapping exists, discover docs with:

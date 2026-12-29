@@ -4,11 +4,12 @@ captured PostToolUse transcript.
 CR-003 contract:
     Each Finding has Evidence = {command, expected_output_signature, source_tool_use_id?}.
     A finding is "grounded" if there exists a transcript record where:
-      - record["tool_input"]["command"] contains evidence.command (or evidence.command
-        contains record["tool_input"]["command"] — match in either direction to allow
-        for prefix/suffix differences in shell quoting), AND
-      - record["tool_response"]["output"] contains evidence.expected_output_signature
-        as a literal substring.
+      - record["command"] is identical to evidence.command, which is not empty.
+        A substring match would let a fragment such as "ssh" stand for any call,
+        and would not absorb a difference in quoting, AND
+      - record["is_error"] is False: the output of a failed call proves nothing, AND
+      - record["output"] contains evidence.expected_output_signature as a literal
+        substring.
     If evidence.source_tool_use_id is set, the search is restricted to the record
     with that tool_use_id (single record).
 
@@ -58,8 +59,7 @@ def find_grounding(evidence: dict, transcript: list[dict]) -> dict | None:
         candidates = [r for r in transcript if r.get("tool_use_id") == use_id]
 
     for rec in candidates:
-        rec_cmd = rec.get("command", "")
-        if not (cmd in rec_cmd or rec_cmd in cmd):
+        if rec.get("command") != cmd or rec.get("is_error") is not False:
             continue
         rec_out = rec.get("output", "")
         if sig in rec_out:
@@ -96,8 +96,8 @@ def verify(report_path: str, transcript_path: str) -> int:
                 "expected_signature": ev.get("expected_output_signature"),
                 "source_tool_use_id": ev.get("source_tool_use_id"),
                 "reason": (
-                    "no transcript record matches both the command and the expected "
-                    "output signature — evidence is fabricated or output contradicts claim"
+                    "no successful transcript record matches both the command and the "
+                    "expected output signature — evidence is fabricated or output contradicts claim"
                 ),
             })
     if violations:

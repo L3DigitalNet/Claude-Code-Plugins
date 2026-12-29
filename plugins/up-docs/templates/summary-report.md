@@ -70,6 +70,8 @@ Use this template for the final output of every /up-docs command.
 
 - A propagation layer skipped because zero session items routed to it is rendered as a single orchestrator line `<Layer> — skipped (0 items routed to this layer)`, NOT a table row. A wiki layer without a project or without the `basic-memory` MCP server is rendered the same way: `Wiki — skipped (BLOCKED: <reason>)`. Both are presentation-only: they are not an agent `Action` value and do not pass through `validate_output.py`.
 
+- A table with FAILED rows stays complete. One line below it says `partial`, `outcome unknown` or `not updated`, per the failure rules in `skills/all/SKILL.md`; it is presentation-only too.
+
 ## Escalation Block (appended only when the drift auditor triggers it)
 
 When `/up-docs:all` or `/up-docs:drift` includes an auditor-generated escalation, append the block verbatim below the drift findings table. See `templates/drift-finding.md` for the canonical escalation format.

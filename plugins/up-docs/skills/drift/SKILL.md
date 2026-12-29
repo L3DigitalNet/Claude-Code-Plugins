@@ -40,19 +40,21 @@ Combine with conversation history.
 
 ### 2. Build the Session-Change Summary
 
-Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. This grounds the auditor's scan — it starts from the summary items and expands to adjacent infrastructure that might be transitively affected. Put the wiki project, or `not set`, on the `Wiki project:` line.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. This grounds the auditor's scan — it starts from the summary items and expands to adjacent infrastructure that might be transitively affected. Put the wiki project, or `not set`, on the `Wiki project:` line. A secret value never goes into the summary: write only its name or path.
+
+If the session changed nothing, write `none` under `## Changes`. Do not invent items: the auditor then starts from the requested scope.
 
 ### 3. Dispatch `up-docs-audit-drift`
 
 Invoke via the Agent tool with `subagent_type: "up-docs:up-docs-audit-drift"` (the `up-docs:` prefix is required — plugin-defined agents are only addressable through their plugin namespace). The prompt:
 
 - Session-change summary at the stable front
-- Wiki subtree/tag scope argument (if provided) at the end
+- Wiki subtree/tag scope argument at the end, or `whole project` if none was provided
 - The reference docs `skills/drift/references/convergence-tracking.md` and `skills/drift/references/server-inspection.md` are read by the sub-agent itself; do not duplicate their content into the prompt.
 
 ### 4. Pass Findings Through
 
-The sub-agent returns both a JSON findings block (canonical artifact) and a markdown findings table (for human reading). Emit both in the skill's final output.
+The sub-agent returns both a JSON findings block (canonical artifact) and a markdown findings table (for human reading). Emit both in the skill's final output, with the `**Coverage:**` line verbatim. If a layer is BLOCKED or PARTIAL there, do not call the audit clean, also with zero findings: say that no drift was found in what was checked, and name what was not checked.
 
 If the sub-agent includes an `⚠ ESCALATION RECOMMENDED` block, include it verbatim.
 

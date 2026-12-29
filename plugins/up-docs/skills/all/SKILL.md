@@ -66,10 +66,11 @@ Field rules (from the template):
 
 - One numbered item per semantically independent change.
 - Name exact keys/values/paths — not "updated config" but "`API_ADDR=127.0.0.1` → `192.0.2.10` in `/usr/local/bin/backup-job.sh`".
+- A secret value never goes into the summary: write only its name or path.
 - The `Wiki project:` line carries the project from Step 0, or `not set`.
 - Every item includes {Change, Reason, Affected area, Files touched, Verifiable against}.
 
-**Routing matrix (tag each numbered item with target layer(s)).** Kept in sync with the agents' layer-boundary sections (`agents/up-docs-propagate-{repo,wiki,notion}.md`). Tag, do not drop:
+**Routing matrix (tag each numbered item with target layer(s), on its `Layers:` line).** Kept in sync with the agents' layer-boundary sections (`agents/up-docs-propagate-{repo,wiki,notion}.md`). Tag, do not drop:
 
 | Item characteristic | Routes to |
 | --- | --- |
@@ -109,13 +110,21 @@ Each sub-agent returns a single-layer markdown table per `templates/summary-repo
 
 If the wiki propagator returns its BLOCKED table, or cannot start because its tools do not exist (the `basic-memory` MCP server is not configured), record `Wiki — skipped (BLOCKED: <reason>)`.
 
-If a propagator returns a FAILED row or errors out entirely, record the failure in the combined report as a clear "layer not updated due to `<reason>`" row for that layer. Do not retry across sub-agents and do not abort the other layers — propagation is independent by design.
+If a propagator's table has FAILED rows, keep the whole table: all rows and the totals. Add one line below it that says what happened to the layer:
+
+- `<Layer> — partial: N written, N failed` when at least one row is Created or Updated.
+- `<Layer> — outcome unknown: <reason>` when no write is confirmed and a FAILED row says that its outcome is unknown, or when the propagator stopped without a table. It may have written something.
+- `<Layer> — not updated: <reason>` only when nothing was written.
+
+Do not retry across sub-agents and do not abort the other layers — propagation is independent by design.
 
 ### 4. Dispatch Drift Auditor (sequentially, after propagators)
 
 Once all dispatched propagators return, invoke the auditor via the Agent tool with `subagent_type: "up-docs:up-docs-audit-drift"`. Pass it the same session-change summary plus the dispatched propagators' reports and the skip lines for any layer not dispatched (so the auditor knows what was already fixed and does not re-report those items).
 
 The auditor returns **both** a JSON findings block and a markdown findings table. It is read-only: it does not fix.
+
+Pass its `**Coverage:**` line on verbatim, directly above the findings table. If a layer is BLOCKED or PARTIAL there, do not call the audit clean, also with zero findings: say that no drift was found in what was checked, and name what was not checked.
 
 If the auditor emits an `⚠ ESCALATION RECOMMENDED` block, include it in the combined report verbatim.
 

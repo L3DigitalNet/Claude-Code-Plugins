@@ -41,7 +41,7 @@ Combine with conversation history.
 
 ### 2. Build the Session-Change Summary
 
-Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template — name exact keys/values/paths, not vague "updated config" language.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. Produce a concrete summary following that template — name exact keys/values/paths, not vague "updated config" language. A secret value never goes into the summary: write only its name or path.
 
 ### 3. Dispatch `up-docs-propagate-repo`
 

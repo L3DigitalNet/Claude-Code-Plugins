@@ -38,6 +38,8 @@ You are the Notion-layer documentation propagator for the up-docs orchestrator. 
 
 ```text
 <task>
+**Select the items first.** If the items carry a `Layers:` line, act only on the items that name `notion`, and skip the others without a search. Without such lines, all items count.
+
 1. Locate Notion targets.
    - Read the project CLAUDE.md for a `## Documentation` section that names the Notion area (page, database, or section).
    - If no explicit mapping, use `notion-search(query: "<project or service name>")` for each extractable name in the session summary.

@@ -115,6 +115,44 @@ def test_command_never_ran_fails(tmp_path):
     assert parsed["fabrications"][0]["finding_id"] == 1
 
 
+def verify_one(tmp_path, evidence_command: str, **record) -> int:
+    """Verify one finding with signature "v1" against one transcript record."""
+    report = {**BASE_REPORT, "findings": [make_finding(evidence_command, "v1")]}
+    rec = {"tool_name": "Bash", "tool_use_id": "tu1", "command": "ssh app-host 'cat /etc/version'",
+           "output": "v1\n", "is_error": False, **record}
+    return run_verify(tmp_path, report, [rec])[0]
+
+
+def test_identical_command_is_the_control_case(tmp_path):
+    """The negative cases below differ from this one in a single respect."""
+    assert verify_one(tmp_path, "ssh app-host 'cat /etc/version'") == 0
+
+
+def test_fragment_of_the_command_fails(tmp_path):
+    assert verify_one(tmp_path, "ssh app-host") == 1
+
+
+def test_command_with_an_addition_fails(tmp_path):
+    assert verify_one(tmp_path, "ssh app-host 'cat /etc/version' | head -1") == 1
+
+
+def test_empty_evidence_command_fails(tmp_path):
+    assert verify_one(tmp_path, "", command="") == 1
+
+
+def test_empty_record_command_fails(tmp_path):
+    """An empty string is a substring of every command."""
+    assert verify_one(tmp_path, "ssh app-host 'cat /etc/version'", command="") == 1
+
+
+def test_failed_call_fails(tmp_path):
+    assert verify_one(tmp_path, "ssh app-host 'cat /etc/version'", is_error=True) == 1
+
+
+def test_record_without_a_status_fails(tmp_path):
+    assert verify_one(tmp_path, "ssh app-host 'cat /etc/version'", is_error=None) == 1
+
+
 def test_source_tool_use_id_narrows_search(tmp_path):
     """When source_tool_use_id is set, search is scoped to that single record."""
     report = {**BASE_REPORT, "findings": [make_finding(

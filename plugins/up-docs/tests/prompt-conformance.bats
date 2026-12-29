@@ -173,22 +173,37 @@ PROPAGATE_WIKI="$PLUGIN_ROOT/agents/up-docs-propagate-wiki.md"
 # The value of a one-line frontmatter field, e.g. `tools:`.
 frontmatter_field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -1; }
 
-@test "propagate-wiki has exactly the Basic Memory tools it needs (0.14.0)" {
-  # An exact list, because each tool that is absent is a guarantee: no Bash means
-  # no SSH fallback, and no delete or move tool means the agent cannot lose a note.
-  expected="bm_context bm_edit bm_find bm_list bm_read bm_search bm_write"
-  actual=$(frontmatter_field "$PROPAGATE_WIKI" tools | tr -d ' ' | tr ',' '\n' \
-    | sed 's/^mcp__basic-memory__//' | sort | paste -sd' ')
-  [ "$actual" = "$expected" ]
+# The tools field as sorted lines. The names stay fully qualified: an agent only gets
+# a tool whose whole name is right, so a stripped comparison would hide a wrong server.
+tool_list() { frontmatter_field "$1" tools | tr ',' '\n' | tr -d ' ' | LC_ALL=C sort; }
+
+@test "propagate-wiki has exactly these tools (0.14.0)" {
+  # Each tool that is absent is a guarantee: no Bash means no SSH fallback, and no
+  # delete or move tool means the agent cannot lose a note.
+  expected="mcp__basic-memory__bm_context
+mcp__basic-memory__bm_edit
+mcp__basic-memory__bm_find
+mcp__basic-memory__bm_list
+mcp__basic-memory__bm_read
+mcp__basic-memory__bm_search
+mcp__basic-memory__bm_write"
+  diff <(echo "$expected") <(tool_list "$PROPAGATE_WIKI")
 }
 
-@test "audit-drift has the read-only Basic Memory tools and no writing one (0.14.0)" {
-  tools=$(frontmatter_field "$AUDIT_DRIFT" tools)
-  for t in bm_search bm_find bm_list bm_read bm_context; do
-    [[ "$tools" == *"mcp__basic-memory__$t"* ]] || { echo "missing: $t"; return 1; }
-  done
-  run grep -oE 'mcp__basic-memory__bm_(write|edit|delete|move)' "$AUDIT_DRIFT"
-  [ "$status" -eq 1 ]
+@test "audit-drift has exactly these tools, none of which writes to a wiki or Notion (0.14.0)" {
+  expected="Bash
+Glob
+Grep
+Read
+WebFetch
+mcp__basic-memory__bm_context
+mcp__basic-memory__bm_find
+mcp__basic-memory__bm_list
+mcp__basic-memory__bm_read
+mcp__basic-memory__bm_search
+mcp__plugin_Notion_notion__notion-fetch
+mcp__plugin_Notion_notion__notion-search"
+  diff <(echo "$expected") <(tool_list "$AUDIT_DRIFT")
 }
 
 @test "wiki project comes from the summary or UP_DOCS_BM_PROJECT, in every entry point (0.14.0)" {
@@ -218,21 +233,199 @@ frontmatter_field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -1; }
   [ "${#lines[@]}" -eq 2 ]
 }
 
-@test "propagate-wiki edits by preference, guards edits, never deletes or writes secrets (0.14.0)" {
-  for rule in 'Edit before create' 'expected_checksum' 'Never delete' 'No secret values' \
-              'Never use its overwrite option' 'Only act on items in the session-change summary'; do
-    run grep -F "$rule" "$PROPAGATE_WIKI"
-    [ "$status" -eq 0 ] || { echo "missing rule: $rule"; return 1; }
-  done
+# ── Protected rules ──
+# One test per rule, on the sentence that states it, so that a failure names the
+# rule that went missing.
+SUMMARY="$PLUGIN_ROOT/templates/session-change-summary.md"
+DRIFT_TEMPLATE="$PLUGIN_ROOT/templates/drift-finding.md"
+DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
+
+@test "propagate-wiki edits before it creates (0.14.0)" {
+  grep -qF -- '**Edit before create.** Extend the matching note.' "$PROPAGATE_WIKI"
 }
 
-@test "audit-drift keeps MCP-only wiki findings unverifiable (evidence transcript is Bash-only) (0.14.0)" {
-  # verify_evidence_grounded.py matches evidence against captured Bash calls; an
-  # MCP call written as evidence would be rejected as a fabrication.
-  run grep -F 'holds Bash calls only, not MCP calls' "$AUDIT_DRIFT"
-  [ "$status" -eq 0 ]
-  run grep -F '"matcher": "Bash"' "$PLUGIN_ROOT/hooks/hooks.json"
-  [ "$status" -eq 0 ]
+@test "propagate-wiki guards each edit with a checksum (0.14.0)" {
+  grep -qF -- 'Pass `expected_checksum` on every `bm_edit`' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki never deletes (0.14.0)" {
+  grep -qF -- 'Do not delete, move or empty a note.' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki writes no secret values (0.14.0)" {
+  grep -qF -- 'If the summary holds a secret value, leave it out of every call' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki never overwrites (0.14.0)" {
+  grep -qF -- 'Never use its overwrite option' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki stays within the summary (0.14.0)" {
+  grep -qF -- 'Only act on items in the session-change summary.' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki checks the topic after a create collision (0.14.0)" {
+  grep -qF -- 'Use `bm_edit` only if it covers the same topic.' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki reads before it retries an unclear write (0.14.0)" {
+  grep -qF -- 'read the section or the note before you do anything else' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki reports an unreadable result as unknown (0.14.0)" {
+  grep -qF -- 'never call the note unmodified' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-wiki acts only on items tagged wiki (0.14.0)" {
+  grep -qF -- 'act only on the items that name `wiki`' "$PROPAGATE_WIKI"
+}
+
+@test "propagate-notion acts only on items tagged notion (0.14.0)" {
+  grep -qF -- 'act only on the items that name `notion`' "$PLUGIN_ROOT/agents/up-docs-propagate-notion.md"
+}
+
+@test "propagate-repo acts only on items tagged repo (0.14.0)" {
+  grep -qF -- 'act only on the items that name `repo`' "$PROPAGATE_REPO"
+}
+
+@test "propagate-repo's mandatory audit covers the whole session (0.14.0)" {
+  grep -qF -- 'it covers the whole session' "$PROPAGATE_REPO"
+}
+
+@test "all-skill writes the tags where the agents read them (0.14.0)" {
+  grep -qF -- 'on its `Layers:` line' "$ALL_SKILL"
+}
+
+@test "the summary template has the Layers line (0.14.0)" {
+  grep -qF -- '- **Layers:** <' "$SUMMARY"
+}
+
+@test "audit-drift never uses a secret in a query, finding or evidence (0.14.0)" {
+  grep -qF -- 'never use a value that looks like a secret (password, token, key) in a query, a finding or evidence' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift does not extract secrets as search terms (0.14.0)" {
+  grep -qF -- 'Never extract a value that looks like a secret' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift skips the wiki on any failed probe (0.14.0)" {
+  grep -qF -- 'the server refuses the login or does not know the project, or the probe fails for any other reason' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift skips the wiki on an empty project (0.14.0)" {
+  grep -qF -- 'If the line is missing, empty or' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift reports a failure during the run as partial (0.14.0)" {
+  grep -qF -- 'wiki PARTIAL: <reason>; not checked:' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift keeps confirmed findings when the server fails (0.14.0)" {
+  grep -qF -- 'keep the findings that you have confirmed' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift always emits the coverage line (0.14.0)" {
+  grep -qF -- 'Always emit the coverage line.' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift does not call an incomplete audit clean (0.14.0)" {
+  grep -qF -- 'Never call that result clean.' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift starts from the requested scope without session changes (0.14.0)" {
+  grep -qF -- 'pass 1 lists that scope' "$AUDIT_DRIFT"
+}
+
+@test "drift-skill does not invent changes (0.14.0)" {
+  grep -qF -- 'Do not invent items' "$DRIFT_SKILL"
+}
+
+@test "drift-finding template has the coverage line (0.14.0)" {
+  grep -qF -- 'The coverage line is always present.' "$DRIFT_TEMPLATE"
+}
+
+@test "audit-drift has the evidence rule in its discipline block (0.14.0)" {
+  grep -qF -- '**The one evidence rule.** No qualifying Bash output means `confidence: "unverifiable"` and `evidence: null`.' "$AUDIT_DRIFT"
+}
+
+@test "audit-drift repeats the evidence rule in its output format (0.14.0)" {
+  grep -qF -- 'Confidence enum: `"high" | "medium" | "low" | "unverifiable"`. No qualifying Bash output means `confidence: "unverifiable"` and `evidence: null`.' "$AUDIT_DRIFT"
+}
+
+@test "drift-finding template has the same evidence rule (0.14.0)" {
+  grep -qF -- 'No qualifying Bash output means `confidence: "unverifiable"` and `evidence: null`.' "$DRIFT_TEMPLATE"
+}
+
+@test "audit-drift applies the evidence rule to successful MCP checks (0.14.0)" {
+  grep -qF -- 'has no qualifying Bash output, also when every call succeeded' "$AUDIT_DRIFT"
+}
+
+@test "all-skill keeps a table with FAILED rows complete (0.14.0)" {
+  grep -qF -- 'keep the whole table: all rows and the totals' "$ALL_SKILL"
+}
+
+@test "all-skill calls a mixed result partial (0.14.0)" {
+  grep -qF -- '— partial: N written, N failed` when at least one row is Created or Updated' "$ALL_SKILL"
+}
+
+@test "all-skill says not updated only when nothing was written (0.14.0)" {
+  grep -qF -- 'only when nothing was written' "$ALL_SKILL"
+}
+
+@test "all-skill reports an unknown outcome as unknown (0.14.0)" {
+  grep -qF -- '— outcome unknown: <reason>`' "$ALL_SKILL"
+}
+
+@test "the summary template keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$SUMMARY"
+}
+
+@test "all-skill keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$ALL_SKILL"
+}
+
+@test "wiki-skill keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$PLUGIN_ROOT/skills/wiki/SKILL.md"
+}
+
+@test "repo-skill keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$PLUGIN_ROOT/skills/repo/SKILL.md"
+}
+
+@test "notion-skill keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$PLUGIN_ROOT/skills/notion/SKILL.md"
+}
+
+@test "drift-skill keeps secret values out of the summary (0.14.0)" {
+  grep -qF -- 'A secret value never goes into the summary: write only its name or path.' "$DRIFT_SKILL"
+}
+
+@test "all-skill passes the coverage line on (0.14.0)" {
+  grep -qF -- '`**Coverage:**` line' "$ALL_SKILL"
+}
+
+@test "all-skill does not call an incomplete audit clean (0.14.0)" {
+  grep -qF -- 'do not call the audit clean, also with zero findings' "$ALL_SKILL"
+}
+
+@test "drift-skill passes the coverage line on (0.14.0)" {
+  grep -qF -- '`**Coverage:**` line' "$DRIFT_SKILL"
+}
+
+@test "drift-skill does not call an incomplete audit clean (0.14.0)" {
+  grep -qF -- 'do not call the audit clean, also with zero findings' "$DRIFT_SKILL"
+}
+
+@test "no prompt allows a low-confidence finding without evidence (0.14.0)" {
+  # validate_output.py rejects null evidence for every confidence but unverifiable.
+  run grep -nE 'leave `evidence` empty|`evidence` MAY be|smells wrong' "$AUDIT_DRIFT" "$DRIFT_TEMPLATE"
+  echo "$output"
+  [ "$status" -eq 1 ]
+}
+
+@test "the evidence transcript records Bash calls only (0.14.0)" {
+  # The reason for the evidence rule: a wider matcher would make MCP output qualify.
+  grep -qF '"matcher": "Bash"' "$PLUGIN_ROOT/hooks/hooks.json"
 }
 
 @test "nothing in the plugin names internal hosts, guests, addresses or paths (0.14.0)" {
