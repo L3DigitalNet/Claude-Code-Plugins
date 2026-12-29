@@ -62,14 +62,14 @@ def test_empty_report_passes(tmp_path):
 def test_grounded_evidence_passes(tmp_path):
     """Both command and expected_output_signature appear in matching record."""
     report = {**BASE_REPORT, "findings": [make_finding(
-        "ssh gmk 'grep BAO_ADDR /etc/foo'",
-        "100.90.121.89",
+        "ssh app-host 'grep API_ADDR /etc/foo'",
+        "192.0.2.10",
     )]}
     transcript = [{
         "tool_name": "Bash",
         "tool_use_id": "tu1",
-        "command": "ssh gmk 'grep BAO_ADDR /etc/foo'",
-        "output": "BAO_ADDR=100.90.121.89\n",
+        "command": "ssh app-host 'grep API_ADDR /etc/foo'",
+        "output": "API_ADDR=192.0.2.10\n",
         "is_error": False,
     }]
     rc, _ = run_verify(tmp_path, report, transcript)
@@ -80,13 +80,13 @@ def test_command_ran_but_output_contradicts_fails(tmp_path):
     """CR-003 specific: command appears in transcript but output contradicts the
     expected signature. v1 verifier would have falsely passed this."""
     report = {**BASE_REPORT, "findings": [make_finding(
-        "ssh hetzner 'cat /home/hermes/version.txt'",
+        "ssh llm-host 'cat /opt/agentd/version.txt'",
         "1.0.0",  # auditor claims this output
     )]}
     transcript = [{
         "tool_name": "Bash",
         "tool_use_id": "tu1",
-        "command": "ssh hetzner 'cat /home/hermes/version.txt'",
+        "command": "ssh llm-host 'cat /opt/agentd/version.txt'",
         "output": "0.8.0\n",  # actual output is different
         "is_error": False,
     }]
@@ -99,14 +99,14 @@ def test_command_ran_but_output_contradicts_fails(tmp_path):
 def test_command_never_ran_fails(tmp_path):
     """Bug #4 original scenario: cat version.txt was never invoked."""
     report = {**BASE_REPORT, "findings": [make_finding(
-        "ssh hetzner 'cat /home/hermes/version.txt'",
+        "ssh llm-host 'cat /opt/agentd/version.txt'",
         "1.0.0",
     )]}
     transcript = [{
         "tool_name": "Bash",
         "tool_use_id": "tu99",
         "command": "pct list",
-        "output": "VMID NAME\n113 hermes",
+        "output": "VMID NAME\n100 agentd",
         "is_error": False,
     }]
     rc, out = run_verify(tmp_path, report, transcript)
@@ -172,14 +172,14 @@ def test_malformed_transcript_lines_skipped(tmp_path):
     rp = tmp_path / "report.json"
     tp = tmp_path / "transcript.jsonl"
     report = {**BASE_REPORT, "findings": [make_finding(
-        "ssh gmk 'echo hi'",
+        "ssh app-host 'echo hi'",
         "hi",
     )]}
     rp.write_text(json.dumps(report))
     tp.write_text(
         "not-valid-json\n"
         + json.dumps({"tool_name": "Bash", "tool_use_id": "tu1",
-                      "command": "ssh gmk 'echo hi'", "output": "hi\n",
+                      "command": "ssh app-host 'echo hi'", "output": "hi\n",
                       "is_error": False}) + "\n"
     )
     proc = subprocess.run(

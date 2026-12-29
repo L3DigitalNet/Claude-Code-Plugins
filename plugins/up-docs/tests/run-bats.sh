@@ -23,7 +23,9 @@ PATH="/usr/bin:/bin:$PATH"
 export PATH
 
 TESTS_DIR="$(cd "$(dirname "$0")" && pwd)"
-BATS_ROOT="${BATS_ROOT:-/home/chris/.local/lib/node_modules/bats}"
+# A bats installed with npm at the repository root wins; without one, the fallback
+# below uses the `bats` on PATH. Set BATS_ROOT for an install elsewhere.
+BATS_ROOT="${BATS_ROOT:-$TESTS_DIR/../../../node_modules/bats}"
 BATS_LIBEXEC="$BATS_ROOT/libexec/bats-core"
 
 # Resolve targets: explicit args win, else top-level *.bats glob.

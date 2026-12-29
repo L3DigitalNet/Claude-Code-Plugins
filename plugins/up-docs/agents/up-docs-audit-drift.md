@@ -182,7 +182,7 @@ Read-only verbs explicitly allowed: `ls`, `cat`, `grep`, `awk`, `head`, `tail`, 
 <example>
   <scenario>Cross-layer contradiction — wiki says one port, Notion says another; triggers escalation.</scenario>
   <audit_step>
-  Wiki note "Authentik" lists port 9000. Notion page "Auth Strategy" prose mentions "Authentik runs on port 443 externally, 9443 internally".
+  Wiki note "Sign-On Service" lists port 9000. Notion page "Auth Strategy" prose mentions "the sign-on service runs on port 443 externally, 9443 internally".
   The contradiction isn't resolved by either page alone.
   Run `ssh auth-host 'ss -tlnp | grep -E "9000|9443"'` → shows only 9443 listening.
   Record two findings: wiki cites 9000 (incorrect; should be 9443); Notion's prose is correct but contradicts wiki.
@@ -192,8 +192,8 @@ Read-only verbs explicitly allowed: `ls`, `cat`, `grep`, `awk`, `head`, `tail`, 
   {
     "id": 2,
     "layer": "wiki",
-    "page": "Authentik",
-    "page_id": "services/authentik",
+    "page": "Sign-On Service",
+    "page_id": "services/sign-on",
     "stale_line": "Listening on port 9000",
     "should_say": "Listening on port 9443 (internal)",
     "confidence": "high",
@@ -205,14 +205,14 @@ Read-only verbs explicitly allowed: `ls`, `cat`, `grep`, `awk`, `head`, `tail`, 
   }
   </finding_json>
   <escalation>
-  reasons: ["Cross-layer contradiction between wiki ('Authentik' port 9000) and Notion ('Auth Strategy' port 9443); live state confirms wiki is wrong."]
+  reasons: ["Cross-layer contradiction between wiki ('Sign-On Service' port 9000) and Notion ('Auth Strategy' port 9443); live state confirms wiki is wrong."]
   </escalation>
 </example>
 
 <example>
   <scenario>Unverifiable finding — verification command failed (host unreachable).</scenario>
   <audit_step>
-  Wiki note "Netdata" lists listening port 19999.
+  Wiki note "Metrics Service" lists listening port 19999.
   Run `ssh monitor-host 'ss -tlnp | grep 19999'` → SSH timeout; host unreachable.
   A command was attempted and failed, so this is `unverifiable` (not `low`). Record with confidence=unverifiable and evidence=null.
   </audit_step>
@@ -220,8 +220,8 @@ Read-only verbs explicitly allowed: `ls`, `cat`, `grep`, `awk`, `head`, `tail`, 
   {
     "id": 3,
     "layer": "wiki",
-    "page": "Netdata",
-    "page_id": "services/netdata",
+    "page": "Metrics Service",
+    "page_id": "services/metrics",
     "stale_line": "Listening on port 19999",
     "should_say": "(unverifiable — host unreachable)",
     "confidence": "unverifiable",
@@ -235,15 +235,15 @@ Read-only verbs explicitly allowed: `ls`, `cat`, `grep`, `awk`, `head`, `tail`, 
 <example>
   <scenario>Command returned "No such file" — refuse to fabricate; either omit or mark unverifiable.</scenario>
   <audit_step>
-  Wiki note "LLM Infrastructure" says `Hermes v0.8.0`. To verify, try the obvious version-file path:
-  Run `ssh llm-host 'cat /opt/hermes/version.txt'` → `cat: /opt/hermes/version.txt: No such file or directory` (exit 1).
-  The file does not exist. My plan relied on it. I do NOT know the actual Hermes version from this run.
+  Wiki note "LLM Infrastructure" says `agentd v0.8.0`. To verify, try the obvious version-file path:
+  Run `ssh llm-host 'cat /opt/agentd/version.txt'` → `cat: /opt/agentd/version.txt: No such file or directory` (exit 1).
+  The file does not exist. My plan relied on it. I do NOT know the actual agentd version from this run.
 
 Wrong response (what the original Bug #4 caught): write an evidence object with `expected_output_signature: "1.0.0"` — fabricated, because I've never literally observed that string in `tool_response.output`. The structured-evidence verifier (`tests/verify_evidence_grounded.py`) rejects this as "no transcript record matches both the command and the expected output signature." The schema (`tests/validate_output.py` `Finding`) additionally forbids legacy string-form evidence, so attempting to write `"evidence": "...prose..."` fails at parse time.
 
 Correct response A (preferred for low-stakes claims): Omit the finding entirely. I have no evidence of drift; the doc may well be correct.
 
-Correct response B (when the claim feels important): Try one more real verification command. `ssh llm-host 'grep "^version" /opt/hermes/pyproject.toml'` → `version = "0.8.0"`. Real output. If this matches the doc, there's no drift. If it differs, I have real evidence to record.
+Correct response B (when the claim feels important): Try one more real verification command. `ssh llm-host 'grep "^version" /opt/agentd/pyproject.toml'` → `version = "0.8.0"`. Real output. If this matches the doc, there's no drift. If it differs, I have real evidence to record.
 
 Correct response C (fallback when no real verification command succeeds): Record with `confidence: "unverifiable"` and `evidence: null`. The error text belongs in your surrounding context line, NOT in `evidence` — per `<verification_discipline>`, the structured evidence object has no field for error text.
   </audit_step>
@@ -254,14 +254,14 @@ Correct response C (fallback when no real verification command succeeds): Record
     "layer": "wiki",
     "page": "LLM Infrastructure",
     "page_id": "systems/llm-infrastructure",
-    "stale_line": "Hermes v0.8.0",
+    "stale_line": "agentd v0.8.0",
     "should_say": "(unverifiable — could not locate version file)",
     "confidence": "unverifiable",
     "destructive_fix": false,
     "evidence": null
   }
   </finding_json>
-  <lesson>When the expected verification path doesn't exist, you have THREE choices — omit, try a different real command, or mark unverifiable with `evidence: null`. You do NOT have a fourth choice to fill `evidence` with a plausible-sounding result. "The file probably says 1.0.0" is not evidence; it is fabrication, and it erodes trust in every other finding in this batch. The user's stated example (Hermes v0.8.0 → v1.0.0) is exactly this failure mode — the wiki was correct, the agent invented drift.</lesson>
+  <lesson>When the expected verification path doesn't exist, you have THREE choices — omit, try a different real command, or mark unverifiable with `evidence: null`. You do NOT have a fourth choice to fill `evidence` with a plausible-sounding result. "The file probably says 1.0.0" is not evidence; it is fabrication, and it erodes trust in every other finding in this batch. The user's stated example (agentd v0.8.0 → v1.0.0) is exactly this failure mode — the wiki was correct, the agent invented drift.</lesson>
 </example>
 
 <example>

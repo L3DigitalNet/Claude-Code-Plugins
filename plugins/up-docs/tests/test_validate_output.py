@@ -27,13 +27,13 @@ VALID_REPO = {
 
 VALID_WIKI = {
     "layer": "wiki",
-    "rows": [{"n": 1, "target": "OpenBao Page", "action": "Updated", "summary": "Listener note added"}],
+    "rows": [{"n": 1, "target": "Secrets Service Page", "action": "Updated", "summary": "Listener note added"}],
     "totals": {"updated": 1, "created": 0, "unchanged": 0, "failed": 0},
 }
 
 VALID_NOTION = {
     "layer": "notion",
-    "rows": [{"n": 1, "target": "OpenBao", "action": "Updated", "summary": "Listener rebound."}],
+    "rows": [{"n": 1, "target": "Secrets Service", "action": "Updated", "summary": "Listener rebound."}],
     "totals": {"updated": 1, "created": 0, "unchanged": 0, "failed": 0},
 }
 
@@ -42,15 +42,15 @@ VALID_AUDITOR = {
         {
             "id": 1,
             "layer": "wiki",
-            "page": "OpenBao",
+            "page": "Secrets Service",
             "page_id": "abc",
-            "stale_line": "BAO_ADDR=127.0.0.1",
-            "should_say": "BAO_ADDR=100.90.121.89",
+            "stale_line": "API_ADDR=127.0.0.1",
+            "should_say": "API_ADDR=192.0.2.10",
             "confidence": "high",
             "destructive_fix": False,
             "evidence": {
-                "command": "ssh gmk 'grep BAO_ADDR /usr/local/bin/backup.sh'",
-                "expected_output_signature": "BAO_ADDR=100.90.121.89",
+                "command": "ssh app-host 'grep API_ADDR /usr/local/bin/backup.sh'",
+                "expected_output_signature": "API_ADDR=192.0.2.10",
                 "source_tool_use_id": "toolu_01abc",
             },
         }
@@ -115,7 +115,7 @@ def test_propagator_rejects_totals_mismatch():
 def test_notion_rejects_ipv4_in_summary():
     """Bug #4-class regression: IPv4 must never leak into Notion."""
     bad = copy.deepcopy(VALID_NOTION)
-    bad["rows"][0]["summary"] = "Listener bound to 100.90.121.89"
+    bad["rows"][0]["summary"] = "Listener bound to 192.0.2.10"
     with pytest.raises(ValidationError, match="IPv4 leaked"):
         validate_propagator(bad)
 

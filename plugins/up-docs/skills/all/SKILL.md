@@ -65,7 +65,7 @@ Read the template at `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md`
 Field rules (from the template):
 
 - One numbered item per semantically independent change.
-- Name exact keys/values/paths — not "updated config" but "`BAO_ADDR=127.0.0.1` → `100.90.121.89` in `/usr/local/bin/backup-dumps.sh`".
+- Name exact keys/values/paths — not "updated config" but "`API_ADDR=127.0.0.1` → `192.0.2.10` in `/usr/local/bin/backup-job.sh`".
 - The `Wiki project:` line carries the project from Step 0, or `not set`.
 - Every item includes {Change, Reason, Affected area, Files touched, Verifiable against}.
 
@@ -74,13 +74,13 @@ Field rules (from the template):
 | Item characteristic | Routes to |
 | --- | --- |
 | Project-repo artifact: README/docs/CLAUDE.md/AGENTS.md, handoff files, CLI flags, repo build/test config | `repo` |
-| Credential **reference** added/rotated/removed (env-var name, OpenBao path — _not_ the secret value) | `repo` (handoff/credentials.md) + `wiki` if a page cites it |
+| Credential **reference** added/rotated/removed (env-var name, secret path — _not_ the secret value) | `repo` (handoff/credentials.md) + `wiki` if a page cites it |
 | Implementation reference: config values, env-var names, file paths, service procedures, troubleshooting, command usage, auth/networking wiring (incl. homelab implementation) | `wiki` |
 | Strategic/organizational: new service in the stack, architecture decision, ownership/roadmap, personnel | `notion` |
-| **Secret VALUE or live inventory RECORD only** (a secret's actual value in OpenBao; a device/IP/VLAN row in NetBox; an actual DNS/firewall entry) — owned by its system-of-record | none — no propagator |
+| **Secret VALUE or live inventory RECORD only** (a secret's actual value in the secrets service; a device/IP/VLAN row in the inventory system; an actual DNS/firewall entry) — owned by its system-of-record | none — no propagator |
 | **Ambiguous / spans concerns** | **all candidate layers (fail-open)** |
 
-**CR-002 — do not over-route to "none".** Only the _value/record itself_ is system-of-record-owned. A change _about_ such a thing (an OpenBao **listener rebind**, a **config path**, a **credential reference**, the **strategic fact** that a service was added) still routes to repo/wiki/notion. Worked cases live in `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/routing-cases.md`; consult them when classifying. An item may route to multiple layers; a layer is "routed-to" if ≥1 item carries its tag.
+**CR-002 — do not over-route to "none".** Only the _value/record itself_ is system-of-record-owned. A change _about_ such a thing (a secrets service **listener rebind**, a **config path**, a **credential reference**, the **strategic fact** that a service was added) still routes to repo/wiki/notion. Worked cases live in `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/routing-cases.md`; consult them when classifying. An item may route to multiple layers; a layer is "routed-to" if ≥1 item carries its tag.
 
 ### 3. Dispatch Propagators in Parallel
 
@@ -142,7 +142,7 @@ The brief is READ-only over already-updated state files; do not re-edit.
 | Layer | Content Level | Example |
 | --- | --- | --- |
 | Repo | Project-specific | "Added `--verbose` flag to the CLI" |
-| Wiki | Implementation reference | "Authentik OIDC client config for the new service" |
+| Wiki | Implementation reference | "OIDC client config for the new service" |
 | Notion | Strategic/organizational | "New monitoring service added to the homelab stack" |
 
 Each sub-agent enforces its own layer boundary via the guidelines inlined in its system prompt. You don't need to re-enforce here — just trust the sub-agent reports and collate.

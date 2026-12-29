@@ -94,7 +94,7 @@ ALL_SKILL="$PLUGIN_ROOT/skills/all/SKILL.md"
 @test "routing fixtures cover the system-of-record edge cases (CR-002/003)" {
   F="$PLUGIN_ROOT/tests/fixtures/routing-cases.md"
   [ -f "$F" ]
-  run grep -iF 'OpenBao listener rebind' "$F"; [ "$status" -eq 0 ]
+  run grep -iF 'Secrets service listener rebind' "$F"; [ "$status" -eq 0 ]
   run grep -iF 'Secret VALUE' "$F"; [ "$status" -eq 0 ]
   run grep -iF 'Ambiguous' "$F"; [ "$status" -eq 0 ]
 }
@@ -235,11 +235,20 @@ frontmatter_field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -1; }
   [ "$status" -eq 0 ]
 }
 
-@test "nothing in the plugin names the old wiki's host, path or container (0.14.0)" {
-  # This repository is public. The patterns are written with a bracket expression
-  # so that this file, which the search also covers, does not match itself.
-  run grep -rnIE --exclude-dir=.venv --exclude-dir=.pytest_cache --exclude-dir=__pycache__ \
-    'ssh llm[-]wiki|/srv/work[s]paces|CT 10[3]|LLM_WIKI[_]|projects/llm[-]wiki' "$PLUGIN_ROOT"
+@test "nothing in the plugin names internal hosts, guests, addresses or paths (0.14.0)" {
+  # This repository is public, and real details have come in through examples
+  # before. Examples use 192.0.2.x and names such as app-host. The patterns are
+  # written with bracket expressions so that this file, which the search also
+  # covers, does not match itself.
+  old_wiki='ssh llm[-]wiki|/srv/work[s]paces|LLM_WIKI[_]|projects/llm[-]wiki'
+  # RFC 1918 and the carrier-grade NAT range (RFC 6598), which overlay networks use.
+  octet='[0-9]{1,3}'
+  addresses="\\b(10\\.$octet|192\\.168|172\\.(1[6-9]|2[0-9]|3[01])|100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7]))\\.$octet\\.$octet\\b"
+  containers='\b(CT|VM|LXC)[ -]?[0-9]{3}\b|\b(pct|qm) [a-z]+ [0-9]{3}\b'
+  names='\bg[m]k\b|hetz[n]er|open[b]ao|kis[m]et|net[d]ata|her[m]es'
+  home='/home/[a-z]|/Users/[a-z]'
+  run grep -rnIiE --exclude-dir=.venv --exclude-dir=.pytest_cache --exclude-dir=__pycache__ \
+    "$old_wiki|$addresses|$containers|$names|$home" "$PLUGIN_ROOT"
   echo "$output"
   # 1 is "no match"; 2 would be a grep error, which must not pass as clean.
   [ "$status" -eq 1 ]

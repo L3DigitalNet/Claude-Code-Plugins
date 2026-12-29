@@ -47,7 +47,7 @@ This is the **critical artifact** of the orchestrator-dispatch architecture. Gar
 | Wiki project | The Basic Memory project of the wiki layer: the one the user names, otherwise `UP_DOCS_BM_PROJECT`. `not set` when there is neither; the wiki layer is then BLOCKED. Never guess. |
 | Source signals | Always names both `context-gather.sh` and "Conversation". Sub-agents use this to calibrate how much signal to trust. |
 | Change title | Imperative or noun phrase. Short enough to fit in a table row. |
-| Change | The concrete action. Name exact keys/values/paths. Not "updated config" — instead "`BAO_ADDR=127.0.0.1` → `100.90.121.89` in `/usr/local/bin/backup-dumps.sh`". |
+| Change | The concrete action. Name exact keys/values/paths. Not "updated config" — instead "`API_ADDR=127.0.0.1` → `192.0.2.10` in `/usr/local/bin/backup-job.sh`". |
 | Reason | The motivating event or decision. Include a date when relevant. |
 | Affected area | Describes blast radius. Sub-agents use this to decide which docs are candidates. |
 | Files touched | Absolute or repo-relative paths. Empty if the change happened on a live host with no repo artifact. |

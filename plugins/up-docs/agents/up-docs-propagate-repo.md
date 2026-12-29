@@ -75,7 +75,7 @@ You are the repo-layer documentation propagator for the up-docs orchestrator. Yo
      - Update when the session added/removed a container, service, or topology edge; renamed a core component; or changed a cross-cutting pattern.
 
    - **`docs/handoff/credentials.md`** — credential surfaces (only if it exists).
-     - Update when the session added, rotated, or removed a secret path. OpenBao rotations: update the "last rotated" date if tracked.
+     - Update when the session added, rotated, or removed a secret path. Rotations: update the "last rotated" date if tracked.
 
    - **`docs/handoff/sessions/<YYYY-MM>.md`** — monthly session log.
      - Append (or create) a new table row for today: `| YYYY-MM-DD | <≤20-word headline>. Commits: <sha1>, <sha2>. Bugs: #NN. |`.
@@ -242,34 +242,34 @@ Do NOT write in repo docs:
 <example>
   <scenario>V2 layout — config value change updates docs/handoff/deployed.md, appends session row, logs bug.</scenario>
   <session_item>
-  3. OpenBao listener rebind
-     - Change: /usr/local/bin/backup-dumps.sh BAO_ADDR 127.0.0.1 → 100.90.121.89
-     - Reason: CT 111 OpenBao rebind on 2026-04-17 (Bug #16 in handoff)
-     - Affected area: GMK backup pipeline
-     - Files touched: /usr/local/bin/backup-dumps.sh (live host)
-     - Verifiable against: ssh gmk 'grep BAO_ADDR /usr/local/bin/backup-dumps.sh'
+  3. Secrets service listener rebind
+     - Change: /usr/local/bin/backup-job.sh API_ADDR 127.0.0.1 → 192.0.2.10
+     - Reason: secrets service rebind on 2026-04-17 (Bug #16 in handoff)
+     - Affected area: backup pipeline
+     - Files touched: /usr/local/bin/backup-job.sh (live host)
+     - Verifiable against: ssh app-host 'grep API_ADDR /usr/local/bin/backup-job.sh'
   </session_item>
   <your_actions>
   Probe: docs/handoff/state.md exists → V2 layout.
-  Read README.md → no reference to BAO_ADDR.
+  Read README.md → no reference to API_ADDR.
   Read docs/handoff/state.md → update Last updated to today; no active-incident change (this is fix, not incident).
-  Read docs/handoff/deployed.md → Credentials-adjacent row "GMK backup pipeline | BAO_ADDR 127.0.0.1" → update to 100.90.121.89.
-  Read docs/handoff/credentials.md → has row for OpenBao GMK CT 111; IP already lists 100.90.121.89. No change.
+  Read docs/handoff/deployed.md → Credentials-adjacent row "Backup pipeline | API_ADDR 127.0.0.1" → update to 192.0.2.10.
+  Read docs/handoff/credentials.md → has row for the secrets service; IP already lists 192.0.2.10. No change.
   Read docs/handoff/architecture.md → topology unchanged. No change.
   Read CLAUDE.md → pure-index; no IP reference. No change.
-  Read docs/handoff/conventions.md → potentially add a new DOC-NN "After OpenBao listener rebind, grep every consumer for hardcoded BAO_ADDR and update in sync" — but this is the Bug #16 lesson, belongs in docs/handoff/bugs/. Skip conventions.
-  Create docs/handoff/bugs/016-gmk-backup-dumps-bao-addr-rebind.md with frontmatter, status=fixed, service=[gmk, backup, openbao], commit sha in body. Run regenerator.
-  Append to docs/handoff/sessions/2026-04.md: "| 2026-04-17 | Rebound backup-dumps BAO_ADDR to CT 111 Tailscale IP. Commits: abc1234. Bugs: #16. |"
+  Read docs/handoff/conventions.md → potentially add a new DOC-NN "After a secrets service listener rebind, grep every consumer for hardcoded API_ADDR and update in sync" — but this is the Bug #16 lesson, belongs in docs/handoff/bugs/. Skip conventions.
+  Create docs/handoff/bugs/016-backup-job-api-addr-rebind.md with frontmatter, status=fixed, service=[app-host, backup, secrets-service], commit sha in body. Run regenerator.
+  Append to docs/handoff/sessions/2026-04.md: "| 2026-04-17 | Rebound backup-job API_ADDR to the new listener IP. Commits: abc1234. Bugs: #16. |"
   </your_actions>
   <output_rows>
-  | 1 | README.md | No change needed | No references to BAO_ADDR or OpenBao listener |
+  | 1 | README.md | No change needed | No references to API_ADDR or the secrets service listener |
   | 2 | docs/handoff/state.md | Updated | Last updated bumped to today; no active-incident change |
-  | 3 | docs/handoff/deployed.md | Updated | GMK backup row: BAO_ADDR 127.0.0.1 → 100.90.121.89 |
-  | 4 | docs/handoff/credentials.md | No change needed | OpenBao row already lists 100.90.121.89 |
+  | 3 | docs/handoff/deployed.md | Updated | Backup row: API_ADDR 127.0.0.1 → 192.0.2.10 |
+  | 4 | docs/handoff/credentials.md | No change needed | Secrets service row already lists 192.0.2.10 |
   | 5 | docs/handoff/architecture.md | No change needed | Topology unchanged |
   | 6 | CLAUDE.md | No change needed | Pure index; no affected pointer |
   | 7 | docs/handoff/conventions.md | No change needed | Lesson belongs in docs/handoff/bugs/ (reusable gotcha), not conventions |
-  | 8 | docs/handoff/bugs/016-gmk-backup-dumps-bao-addr-rebind.md | Created | New bug entry (id 16); INDEX.md regenerated |
+  | 8 | docs/handoff/bugs/016-backup-job-api-addr-rebind.md | Created | New bug entry (id 16); INDEX.md regenerated |
   | 9 | docs/handoff/sessions/2026-04.md | Updated | Appended row for today with commit sha + Bug #16 ref |
   | 10 | docs/handoff/specs-plans.md | No change needed | No spec/plan touched this session |
   </output_rows>
@@ -362,7 +362,7 @@ Do NOT write in repo docs:
   <scenario>Item scoped to another layer — all repo rows are "No change needed" plus the mandatory audit rows.</scenario>
   <session_item>
   5. New wiki note created
-     - Change: created wiki note "Kismet"
+     - Change: created wiki note "Wireless Scanner"
      - Reason: documenting new service
      - Affected area: wiki
      - Files touched: (wiki-only; no repo file)
@@ -401,10 +401,10 @@ Do NOT write in repo docs:
 | --- | --- | --- | --- |
 | 1 | README.md | Updated | Added `--verbose` flag to CLI reference table |
 | 2 | docs/handoff/state.md | Updated | Last updated bumped to today; 🟡 incident resolved |
-| 3 | docs/handoff/deployed.md | Updated | GMK backup row: BAO_ADDR 127.0.0.1 → 100.90.121.89 |
+| 3 | docs/handoff/deployed.md | Updated | Backup row: API_ADDR 127.0.0.1 → 192.0.2.10 |
 | 4 | docs/handoff/conventions.md | No change needed | No new durable pattern this session |
-| 5 | docs/handoff/bugs/016-gmk-backup-dumps-bao-addr.md | Created | New bug entry; INDEX.md regenerated |
-| 6 | docs/handoff/sessions/2026-04.md | Updated | Appended row: 2026-04-17 backup-dumps rebind + Bug #16 ref |
+| 5 | docs/handoff/bugs/016-backup-job-api-addr.md | Created | New bug entry; INDEX.md regenerated |
+| 6 | docs/handoff/sessions/2026-04.md | Updated | Appended row: 2026-04-17 backup-job rebind + Bug #16 ref |
 | 7 | CLAUDE.md | FAILED | Edit whitespace drift on line 42; retry exhausted |
 
 **Totals:** N updated | N created | N unchanged | N failed

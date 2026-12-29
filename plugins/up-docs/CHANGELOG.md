@@ -16,12 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `UP_DOCS_BM_PROJECT` names the Basic Memory project of the wiki layer; a project that the user names in the session wins over it. There is no default. Without a project, or without the MCP server `basic-memory`, the wiki layer reports `BLOCKED` with the reason and writes nothing; the other layers still run.
 - The session-change summary has a `Wiki project:` line.
-- A test that fails when a host name, path or container number of the old wiki appears anywhere in the plugin.
+- A test that fails when internal details appear anywhere in the plugin: host names, paths and container numbers of the old wiki, and private addresses, host and guest names, container numbers and home paths in examples.
 
 ### Removed
 
 - The validator gate and page rules of the old wiki repository (draft status, minted ids, its Git commits), with the wiki commit offer in `/up-docs:wiki` and `/up-docs:all`. Basic Memory saves each write at once, so there is nothing to commit.
 - Internal host names, container numbers and paths of the old wiki, also in older entries of this file.
+- Real addresses, host and guest names and container numbers in the examples and test data; they now use documentation addresses (192.0.2.x) and names such as `app-host`. `run-bats.sh` no longer holds a home path: without `BATS_ROOT` it looks for bats in the repository's `node_modules`, then on `PATH`.
 
 ## [0.13.1] - 2026-07-02
 
@@ -266,7 +267,7 @@ The plugin does not enforce one or the other — it adapts to what exists.
 
 ### Fixed
 
-- `up-docs-audit-drift` agent no longer fabricates verification evidence. The agent prompt now has a dedicated `<verification_discipline>` block defining two sanctioned responses when a verification command fails (omit the finding, or record with `"confidence": "unverifiable"` and put the literal error text in `evidence`). Added a worked example covering the "No such file or directory" case that previously led to invented findings (Hermes v0.8.0 → v1.0.0 fabrication reported 2026-04-20). Confidence enum extended to `"high" | "medium" | "low" | "unverifiable"`, and stats block gained an `unverifiable` counter.
+- `up-docs-audit-drift` agent no longer fabricates verification evidence. The agent prompt now has a dedicated `<verification_discipline>` block defining two sanctioned responses when a verification command fails (omit the finding, or record with `"confidence": "unverifiable"` and put the literal error text in `evidence`). Added a worked example covering the "No such file or directory" case that previously led to invented findings (a fabricated v0.8.0 → v1.0.0 version change, reported 2026-04-20). Confidence enum extended to `"high" | "medium" | "low" | "unverifiable"`, and stats block gained an `unverifiable` counter.
 - `templates/drift-finding.md` `evidence` field rule rewritten with explicit guard: verbatim output only, `"Command failed: <error>"` when verification fails, never fabricate. Confidence enum updated to match.
 
 ## [0.5.0] - 2026-04-20

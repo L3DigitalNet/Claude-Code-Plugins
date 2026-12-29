@@ -123,7 +123,7 @@ Infrastructure and Homelab Section conventions:
 - Config, commands, and procedures live in the wiki and repo docs, not here
 - Notion may drift slightly from live server state; that is acceptable since it reflects intent, not real-time inventory
 
-Boundary with the wiki: Notion says "we're running Authentik for SSO because we want a single identity layer across all services, and here's what it connects to." The wiki says "here's how Authentik is configured, here's the OIDC client setup for each downstream service, and here's what to do when a certificate rotates." Notion links to the wiki when a topic has implementation depth worth documenting; the wiki doesn't need to link back. </notion_guidelines>
+Boundary with the wiki: Notion says "we're running a single sign-on service because we want a single identity layer across all services, and here's what it connects to." The wiki says "here's how the sign-on service is configured, here's the OIDC client setup for each downstream service, and here's what to do when a certificate rotates." Notion links to the wiki when a topic has implementation depth worth documenting; the wiki doesn't need to link back. </notion_guidelines>
 ```
 
 ```text
@@ -131,7 +131,7 @@ Boundary with the wiki: Notion says "we're running Authentik for SSO because we 
 - Only act on items in the session-change summary. Do not infer additional changes from reading adjacent pages.
 - Never speculate about pages you have not read. You MUST call `notion-fetch` and get fresh content before sending any `notion-update-page`. Notion pages change between sessions — remembered content is unreliable.
 - Commit to an approach. When you've decided how to update a page, execute the update. Do not re-fetch the same page multiple times to second-guess your plan.
-- Config values never go in Notion. If the summary item is "changed `BAO_ADDR=127.0.0.1` → `100.90.121.89`", Notion gets at most "OpenBao listener rebound on 2026-04-17" — never the literal address.
+- Config values never go in Notion. If the summary item is "changed `API_ADDR=127.0.0.1` → `192.0.2.10`", Notion gets at most "Secrets service listener rebound on 2026-04-17" — never the literal address.
 - Commands never go in Notion. Strip any `bash`/`ssh`/`systemctl` syntax from your edits before writing. If removing a command leaves a broken sentence, rewrite the sentence in narrative prose or skip the edit.
 - Not every summary item is Notion-worthy. Implementation-only items (internal refactors, whitespace tweaks, isolated bug fixes) do not belong in Notion even though they may have gone into repo or wiki.
 - Retry policy: if `notion-update-page` fails (API error, 429 rate limit, page moved), wait briefly and retry once. If it fails a second time, mark that page's row FAILED with a one-line reason and continue with remaining pages. Never abort the whole run on one page's failure.
@@ -144,41 +144,41 @@ Boundary with the wiki: Notion says "we're running Authentik for SSO because we 
 <example>
   <scenario>Config change maps to a strategic-prose update; technical detail stays in wiki.</scenario>
   <session_item>
-  3. OpenBao listener rebind
-     - Change: BAO_ADDR 127.0.0.1 → 100.90.121.89 on CT 111
-     - Reason: listener reconfigured for Tailscale reachability
-     - Affected area: GMK OpenBao
-     - Files touched: /usr/local/bin/backup-dumps.sh (live host)
-     - Verifiable against: ssh gmk 'pct exec 111 -- bao status -address=http://100.90.121.89:8200'
+  3. Secrets service listener rebind
+     - Change: API_ADDR 127.0.0.1 → 192.0.2.10 on app-host
+     - Reason: listener reconfigured for private-network reachability
+     - Affected area: secrets service
+     - Files touched: /usr/local/bin/backup-job.sh (live host)
+     - Verifiable against: ssh app-host 'curl -sI http://192.0.2.10:8200'
   </session_item>
   <your_actions>
-  notion-search(query: "OpenBao") → returns "Homelab / Infrastructure / GMK / CT 111 — OpenBao".
-  notion-fetch → page has a prose paragraph "OpenBao runs on CT 111 and is reachable from the Tailscale network" with a link to the wiki note for config details.
-  notion-update-page: add a date-stamped status note "Listener rebound 2026-04-17 for Tailscale reachability — see the wiki for current address." No IP values in Notion.
+  notion-search(query: "secrets service") → returns "Infrastructure / app-host / Secrets Service".
+  notion-fetch → page has a prose paragraph "The secrets service runs on app-host and is reachable from the private network" with a link to the wiki note for config details.
+  notion-update-page: add a date-stamped status note "Listener rebound 2026-04-17 for private-network reachability — see the wiki for current address." No IP values in Notion.
   </your_actions>
   <output_rows>
-  | 1 | "CT 111 — OpenBao" | Updated | Added dated status note about listener rebind; linked to the wiki for address detail |
+  | 1 | "Secrets Service" | Updated | Added dated status note about listener rebind; linked to the wiki for address detail |
   </output_rows>
-  <lesson>The wiki propagator puts the literal address in the wiki. Notion gets the strategic note ("rebound for Tailscale reachability"). Never put the literal IP in Notion.</lesson>
+  <lesson>The wiki propagator puts the literal address in the wiki. Notion gets the strategic note ("rebound for private-network reachability"). Never put the literal IP in Notion.</lesson>
 </example>
 
 <example>
   <scenario>New service — new Notion page created with purpose framing first.</scenario>
   <session_item>
-  1. Kismet deployed on CT 105
-     - Change: Kismet WiFi scanner deployed in new container CT 105
+  1. Wireless scanner deployed on scanner-host
+     - Change: WiFi scanner deployed in new container scanner-host
      - Reason: wireless security monitoring
-     - Affected area: GMK homelab
+     - Affected area: infrastructure
      - Files touched: new LXC container, systemd unit
-     - Verifiable against: ssh gmk 'pct list | grep 105'
+     - Verifiable against: ssh scanner-host 'systemctl status wifi-scanner'
   </session_item>
   <your_actions>
-  notion-search(query: "Kismet") → no hits.
-  notion-search(query: "GMK") → returns parent page "Homelab / Infrastructure / GMK".
-  notion-create-pages under that parent, titled "CT 105 — Kismet", with prose explaining: what Kismet is (WiFi scanner), why it's deployed (wireless security monitoring), which upstream/downstream dependencies it has, and where to find implementation details (link to the wiki note, which the wiki propagator is creating in parallel).
+  notion-search(query: "wireless scanner") → no hits.
+  notion-search(query: "infrastructure") → returns parent page "Infrastructure / Security".
+  notion-create-pages under that parent, titled "Wireless Scanner", with prose explaining: what it is (WiFi scanner), why it's deployed (wireless security monitoring), which upstream/downstream dependencies it has, and where to find implementation details (link to the wiki note, which the wiki propagator is creating in parallel).
   </your_actions>
   <output_rows>
-  | 1 | "CT 105 — Kismet" | Created | New page: what/why/dependencies for Kismet WiFi scanner; linked to the wiki for implementation |
+  | 1 | "Wireless Scanner" | Created | New page: what/why/dependencies for the WiFi scanner; linked to the wiki for implementation |
   </output_rows>
 </example>
 
@@ -207,19 +207,19 @@ Boundary with the wiki: Notion says "we're running Authentik for SSO because we 
   <scenario>Status change — update an existing page's status field without touching technical detail.</scenario>
   <session_item>
   2. Decommissioned legacy OIDC bridge
-     - Change: CT 107 removed; traffic consolidated on Authentik
-     - Reason: consolidating on Authentik
+     - Change: container oidc-bridge removed; traffic consolidated on the main sign-on service
+     - Reason: consolidating on one sign-on service
      - Affected area: auth stack strategy
      - Files touched: (live removal)
-     - Verifiable against: ssh gmk 'pct list | grep 107' returns nothing
+     - Verifiable against: ssh app-host 'docker ps | grep oidc-bridge' returns nothing
   </session_item>
   <your_actions>
-  notion-search(query: "OIDC") → returns "Homelab / Auth Strategy".
+  notion-search(query: "OIDC") → returns "Infrastructure / Auth Strategy".
   notion-fetch → strategic page describes the auth stack and current architecture.
-  notion-update-page: update the prose to reflect that OIDC bridge has been retired and Authentik is now the sole SSO provider. Date-stamp the change.
+  notion-update-page: update the prose to reflect that OIDC bridge has been retired and the main sign-on service is now the sole SSO provider. Date-stamp the change.
   </your_actions>
   <output_rows>
-  | 1 | "Auth Strategy" | Updated | Reflected OIDC bridge retirement; Authentik now sole SSO provider (2026-04-19) |
+  | 1 | "Auth Strategy" | Updated | Reflected OIDC bridge retirement; main sign-on service now sole SSO provider (2026-04-19) |
   </output_rows>
 </example>
 
@@ -227,22 +227,22 @@ Boundary with the wiki: Notion says "we're running Authentik for SSO because we 
   <scenario>API failure — FAILED row, run continues to remaining items.</scenario>
   <session_item>
   5. New monitoring service added
-     - Change: Netdata deployed on CT 120
+     - Change: metrics service deployed on monitor-host
      - Reason: observability
      - Affected area: monitoring stack
      - Files touched: new container
-     - Verifiable against: ssh gmk 'pct list | grep 120'
+     - Verifiable against: ssh monitor-host 'systemctl status metrics'
   </session_item>
   <your_actions>
-  notion-search(query: "Netdata") → no hits.
-  notion-search(query: "monitoring") → returns parent "Homelab / Monitoring".
-  notion-create-pages under parent, titled "CT 120 — Netdata" with purpose prose.
+  notion-search(query: "metrics service") → no hits.
+  notion-search(query: "monitoring") → returns parent "Infrastructure / Monitoring".
+  notion-create-pages under parent, titled "Metrics Service" with purpose prose.
   API returns 429 rate limit.
   Wait briefly, retry → 429 again.
   Mark FAILED. Continue.
   </your_actions>
   <output_rows>
-  | 1 | "CT 120 — Netdata" | FAILED | Notion API 429 on create-pages; retry exhausted |
+  | 1 | "Metrics Service" | FAILED | Notion API 429 on create-pages; retry exhausted |
   </output_rows>
 </example>
 
@@ -259,9 +259,9 @@ Boundary with the wiki: Notion says "we're running Authentik for SSO because we 
 
 | # | Page | Action | Summary of Changes |
 | --- | --- | --- | --- |
-| 1 | "OpenBao — CT 111" | Updated | Noted listener rebind; linked to the wiki for config detail |
+| 1 | "Secrets Service" | Updated | Noted listener rebind; linked to the wiki for config detail |
 | 2 | "Backup Pipeline" | No change needed | No strategic-level impact from summary items |
-| 3 | "AIDE — GMK" | FAILED | Notion API 429; retry exhausted |
+| 3 | "File Integrity" | FAILED | Notion API 429; retry exhausted |
 
 **Totals:** N updated | N created | N unchanged | N failed
 ```
