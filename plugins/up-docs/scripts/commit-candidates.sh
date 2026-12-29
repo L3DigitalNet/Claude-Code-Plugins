@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # commit-candidates.sh — git-ground-truth helper for the up-docs Step 6 commit offer.
-# Pure git + python, so it runs wherever it is invoked: locally for the project repo,
-# and ON the remote wiki LXC (CT 103) when piped over SSH —
-#   ssh llm-wiki 'bash -s' snapshot /srv/workspaces/llm-wiki < this-script
-# (the git -C <repo> below then runs against the CT's working tree).
+# Serves the project repo only: the wiki layer lives in Basic Memory and has no commits.
 # Surfaces paths CHANGED SINCE A BASELINE in a repo. It does NOT assert run-ownership
 # (a hook/editor/other process could dirty a clean-baseline file too) — the orchestrator
 # discloses each candidate's diff for explicit human approval (post-propagation-steps.md
@@ -17,7 +14,7 @@
 set -euo pipefail
 
 # Shim guard (ENV-001): uv-strict-python PATH shims intercept bare python3 in
-# Python-project sessions — system dirs must win. Harmless on the remote LXC.
+# Python-project sessions — system dirs must win.
 export PATH="/usr/bin:/bin:$PATH"
 PYTHON=$(command -v python3 2>/dev/null || command -v python 2>/dev/null) \
   || { echo "python3 not found" >&2; exit 1; }
@@ -27,7 +24,7 @@ PYTHON=$(command -v python3 2>/dev/null || command -v python 2>/dev/null) \
 # --no-optional-locks: `git status` may otherwise refresh/write the index; a read-only
 # candidate-surfacing helper must not mutate git metadata before user consent (CR-004).
 # --untracked-files=all: without it git collapses a NEW untracked directory to a single
-# `?? dir/` entry; the wiki propagator can Write a new page into a new dir, and we must
+# `?? dir/` entry; the repo propagator can Write a new file into a new dir, and we must
 # surface (and later fingerprint/stage) the individual FILE, not the directory (CR-001).
 dirty_paths() {
   git --no-optional-locks --literal-pathspecs -C "$1" status --porcelain=v1 -z --untracked-files=all | "$PYTHON" -c '

@@ -11,7 +11,7 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 			"id": 1,
 			"layer": "wiki",
 			"page": "<page title or file path>",
-			"page_id": "<wiki page path or Notion page id; null for repo>",
+			"page_id": "<wiki note permalink or Notion page id; null for repo>",
 			"stale_line": "<exact text as it currently appears>",
 			"should_say": "<what it should be, based on live state or session summary>",
 			"confidence": "low | medium | high | unverifiable",
@@ -40,13 +40,13 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 | --- | --- |
 | `id` | Sequential from 1. Stable across JSON + markdown so a user can cross-reference. |
 | `layer` | Exactly one of: `"repo"`, `"wiki"`, `"notion"`, `"layout"`. Use `"layout"` only for findings from the step-3b handoff-conformance phase (validator failures), never for content drift. |
-| `page` | Human-readable page title (llm-wiki path, Notion) or file path (repo). |
-| `page_id` | Machine ID for wiki/Notion; `null` for repo. Used by downstream propagators to target the right page. |
+| `page` | Human-readable page title (wiki note, Notion) or file path (repo). |
+| `page_id` | Machine ID for wiki (the note's permalink) and Notion; `null` for repo. Used by downstream propagators to target the right page. |
 | `stale_line` | Exact text currently in the doc. Do not paraphrase. This is what a propagator will match against. |
 | `should_say` | What the line should be. If unknown, copy `stale_line` and lower `confidence` accordingly. |
 | `confidence` | `"high"` = verified against live state; `"medium"` = verified against another doc or the session summary; `"low"` = unverified but smells wrong; `"unverifiable"` = verification command was attempted and failed (use when you would otherwise have been tempted to fabricate). |
 | `destructive_fix` | `true` if the fix would require page deletion, bulk page or directory restructuring, or anything that can't be cleanly undone. |
-| `evidence` | **Structured object**, not a free-form string: `{command, expected_output_signature, source_tool_use_id?}`. `command` = the exact `tool_input.command` you ran; `expected_output_signature` = a distinctive substring you literally observed in that call's `tool_response.output` (never summarized, paraphrased, or inferred); `source_tool_use_id` is optional. May be `null` **only** when `confidence: "unverifiable"` (command failed / host unreachable / no verifying command produced real output); a non-null object is required for `low`, `medium`, and `high`. **Never fabricate** — `validate_output.py` rejects string-form evidence at parse time, and `verify_evidence_grounded.py` rejects any signature absent from the captured transcript. See the agent prompt's `<verification_discipline>` block. |
+| `evidence` | **Structured object**, not a free-form string: `{command, expected_output_signature, source_tool_use_id?}`. `command` = the exact `tool_input.command` you ran; `expected_output_signature` = a distinctive substring you literally observed in that call's `tool_response.output` (never summarized, paraphrased, or inferred); `source_tool_use_id` is optional. May be `null` **only** when `confidence: "unverifiable"` (command failed / host unreachable / no verifying command produced real output, which includes wiki findings that rest only on Basic Memory calls); a non-null object is required for `low`, `medium`, and `high`. **Never fabricate** — `validate_output.py` rejects string-form evidence at parse time, and `verify_evidence_grounded.py` rejects any signature absent from the captured transcript. See the agent prompt's `<verification_discipline>` block. |
 
 ## Markdown Form (rendered for user)
 
@@ -57,8 +57,8 @@ Canonical format for findings emitted by the `up-docs-audit-drift` sub-agent. Em
 
 | # | Layer | Page | Stale Content | Should Say | Confidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Wiki | OpenBao — CT 111 | `BAO_ADDR=127.0.0.1:8200` | `BAO_ADDR=100.90.121.89:8200` | high |
-| 2 | Notion | Homelab / Backup | Backup uses 127.0.0.1 | Backup uses 100.90.121.89 | medium |
+| 1 | Wiki | Backup Pipeline | `API_ADDR=127.0.0.1:8200` | `API_ADDR=192.0.2.10:8200` | high |
+| 2 | Notion | Infrastructure / Backup | Backup uses the local address | Backup uses the network address | medium |
 | 3 | Repo | docs/handoff/deployed.md | Old `MAXAGE=20` | `MAXAGE=30` | high |
 
 **Totals:** 3 findings | 2 high-confidence | 0 requiring destructive fix

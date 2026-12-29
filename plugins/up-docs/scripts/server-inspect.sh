@@ -8,7 +8,7 @@
 set -euo pipefail
 
 # Shim guard (ENV-001): uv-strict-python PATH shims intercept bare python3 in
-# Python-project sessions — system dirs must win. Harmless on the remote LXC.
+# Python-project sessions — system dirs must win.
 # Scoped to this one lookup (not exported) so it doesn't clobber the caller's
 # PATH for ssh/ss below — tests PATH-stub those, and a global prepend of
 # /usr/bin:/bin would shadow the stubs with the real binaries.

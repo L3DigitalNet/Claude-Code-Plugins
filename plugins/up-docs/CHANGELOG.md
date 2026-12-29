@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.14.0] - 2026-12-29
+
+### Changed
+
+- The wiki layer works with [Basic Memory](https://basicmemory.com) over MCP. It no longer uses a Git repository over SSH, and there is no fallback to SSH. `up-docs-propagate-wiki` has only the Basic Memory tools: it edits existing notes by preference, guards each edit with the note's checksum, creates a note only when none fits, and has no tool to delete or move one.
+- The drift auditor reads the wiki through read-only Basic Memory calls. A wiki finding that no Bash command can prove, such as a dead link between notes, is reported as `unverifiable`, because the evidence transcript records Bash calls only.
+- The report heading of the wiki layer is `Wiki`. Commands, the layer name `wiki` in the output schemas, and the validators are unchanged.
+
+### Added
+
+- `UP_DOCS_BM_PROJECT` names the Basic Memory project of the wiki layer; a project that the user names in the session wins over it. There is no default. Without a project, or without the MCP server `basic-memory`, the wiki layer reports `BLOCKED` with the reason and writes nothing; the other layers still run.
+- The session-change summary has a `Wiki project:` line.
+- A test that fails when a host name, path or container number of the old wiki appears anywhere in the plugin.
+
+### Removed
+
+- The validator gate and page rules of the old wiki repository (draft status, minted ids, its Git commits), with the wiki commit offer in `/up-docs:wiki` and `/up-docs:all`. Basic Memory saves each write at once, so there is nothing to commit.
+- Internal host names, container numbers and paths of the old wiki, also in older entries of this file.
+
 ## [0.13.1] - 2026-07-02
 
 ### Changed
@@ -27,7 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 
 - promote repo + Notion propagators Haiku → Sonnet (all sub-agents now Sonnet)
-- `/up-docs:wiki` standalone runs now capture a pre-flight remote baseline and surface the consent-gated, never-push commit offer (part (c), wiki-scoped) — previously draft pages sat uncommitted on CT 103 with nothing disclosing it. `/up-docs:all` captures the wiki baseline unconditionally at pre-flight (layer scope isn't known until Step 2 routing; snapshot failure tolerated, Step 6 guard refuses wiki commits without a baseline).
+- `/up-docs:wiki` standalone runs now capture a pre-flight remote baseline and surface the consent-gated, never-push commit offer (part (c), wiki-scoped) — previously draft pages sat uncommitted on the wiki host with nothing disclosing it. `/up-docs:all` captures the wiki baseline unconditionally at pre-flight (layer scope isn't known until Step 2 routing; snapshot failure tolerated, Step 6 guard refuses wiki commits without a baseline).
 - `github_pat_` (GitHub fine-grained PAT) redaction pattern + test.
 - Prompt-conformance guards: repo-propagator-always-dispatched, audit-only convergence reference, start-phase instruction, wiki-skill commit offer.
 
@@ -56,8 +75,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
-- Wiki layer retargeted from the local `~/projects/llm-wiki` directory to the canonical repo on GMK CT 103 (`/srv/workspaces/llm-wiki`), reachable only over SSH (alias `llm-wiki`). The wiki propagator (`up-docs-propagate-wiki`) and the drift auditor's wiki phase now run every read/search/edit/write/validate/git operation inside the LXC over SSH (`LLM_WIKI_SSH`/`LLM_WIKI_ROOT` indirection) instead of local `Read`/`Edit`/`Write`/`rg`. Pre-flight switched from "local directory exists" to an SSH reachability probe (graceful-skip on unreachable host). `up-docs-propagate-wiki` `tools:` narrowed to `Bash`. The Step-6 commit offer runs the `commit-candidates.sh` ground-truth helper on the CT via `ssh llm-wiki 'bash -s'` and stages/commits with `ssh llm-wiki 'git -C /srv/workspaces/llm-wiki …'`; the wiki commit stays draft and is commit-only (never pushed — CT `vzdump`/restic back it up). `commit-candidates.sh` itself is unchanged (pure git+python, runs wherever invoked).
-- Requires `~/.local/bin` on the CT's **non-interactive** SSH PATH so `uv`/`uvx` resolve under `ssh host 'cmd'`.
+- Wiki layer retargeted from a local directory to the canonical wiki repo on a remote host, reachable only over SSH. The wiki propagator (`up-docs-propagate-wiki`) and the drift auditor's wiki phase now run every read/search/edit/write/validate/git operation on that host (host and path configurable through environment variables) instead of local `Read`/`Edit`/`Write`/`rg`. Pre-flight switched from "local directory exists" to an SSH reachability probe (graceful-skip on unreachable host). `up-docs-propagate-wiki` `tools:` narrowed to `Bash`. The Step-6 commit offer runs the `commit-candidates.sh` ground-truth helper on the host over SSH and stages/commits there too; the wiki commit stays draft and is commit-only (never pushed). `commit-candidates.sh` itself is unchanged (pure git+python, runs wherever invoked).
+- Requires `~/.local/bin` on the wiki host's **non-interactive** SSH PATH so `uv`/`uvx` resolve under `ssh host 'cmd'`.
 
 ### Added
 
@@ -86,11 +105,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
-- Wiki layer retargeted from the retired Outline MCP server to the local llm-wiki repo (`~/projects/llm-wiki`) — the wiki propagator now writes `status:draft` pages under the llm-wiki contract (frontmatter v1.1, path-links, citations, validators, no self-promote) instead of Outline MCP page edits. `up-docs-propagate-wiki` model promoted Haiku → Sonnet (repo + Notion propagators stay Haiku). `/up-docs:drift` reads llm-wiki from disk.
+- Wiki layer retargeted from the retired Outline MCP server to a local wiki repo — the wiki propagator now writes `status:draft` pages under that repo's contract (frontmatter v1.1, path-links, citations, validators, no self-promote) instead of Outline MCP page edits. `up-docs-propagate-wiki` model promoted Haiku → Sonnet (repo + Notion propagators stay Haiku). `/up-docs:drift` reads the wiki from disk.
 
 ### Added
 
-- Validator-backed wiki drift checks in the auditor (runs llm-wiki's `validate-frontmatter`, `resolve_links`, `frontmatter_ids check` as live-state verification). Offline wiki read/write (only the Notion layer needs network).
+- Validator-backed wiki drift checks in the auditor (runs the wiki repo's `validate-frontmatter`, `resolve_links`, `frontmatter_ids check` as live-state verification). Offline wiki read/write (only the Notion layer needs network).
 
 ## [0.9.1] - 2026-05-30
 

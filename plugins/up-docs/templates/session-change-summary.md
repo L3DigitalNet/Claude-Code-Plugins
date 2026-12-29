@@ -11,6 +11,8 @@ This is the **critical artifact** of the orchestrator-dispatch architecture. Gar
 
 **Session scope:** <1 sentence describing the session's overall goal or theme>
 
+**Wiki project:** <Basic Memory project name, or `not set`>
+
 **Source signals:**
 
 - context-gather.sh: <branch, N commits, M files touched>
@@ -42,6 +44,7 @@ This is the **critical artifact** of the orchestrator-dispatch architecture. Gar
 | Field | Rule |
 | --- | --- |
 | Session scope | One sentence. Helps sub-agents filter what's worth propagating to Notion vs Wiki. |
+| Wiki project | The Basic Memory project of the wiki layer: the one the user names, otherwise `UP_DOCS_BM_PROJECT`. `not set` when there is neither; the wiki layer is then BLOCKED. Never guess. |
 | Source signals | Always names both `context-gather.sh` and "Conversation". Sub-agents use this to calibrate how much signal to trust. |
 | Change title | Imperative or noun phrase. Short enough to fit in a table row. |
 | Change | The concrete action. Name exact keys/values/paths. Not "updated config" — instead "`BAO_ADDR=127.0.0.1` → `100.90.121.89` in `/usr/local/bin/backup-dumps.sh`". |
@@ -61,4 +64,4 @@ When assembling the summary from `context-gather.sh` output and conversation his
 
 ## Caching Structure
 
-Put this summary at the **stable front** of every sub-agent prompt. Layer-specific detail (which files to search, which `wiki/` subtrees/tags to browse) goes at the end. This maximizes prompt-cache hits across the three propagator calls in a single `/up-docs:all` run.
+Put this summary at the **stable front** of every sub-agent prompt. Layer-specific detail (which files to search, which wiki folders or tags to browse) goes at the end. This maximizes prompt-cache hits across the three propagator calls in a single `/up-docs:all` run.

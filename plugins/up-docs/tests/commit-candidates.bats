@@ -85,11 +85,11 @@ teardown() { teardown_test_env; rm -rf "$REPO" "$BASE"; }
 
 @test "nested untracked file under a new directory is surfaced per-file, not as the dir (CR-001)" {
   bash "$SCRIPTS_DIR/commit-candidates.sh" snapshot "$REPO" > "$BASE"
-  mkdir -p "$REPO/wiki/newdir"
-  echo page > "$REPO/wiki/newdir/page.md"          # propagator-style new draft page in a new dir
+  mkdir -p "$REPO/docs/newdir"
+  echo page > "$REPO/docs/newdir/page.md"          # propagator-style new file in a new dir
   run bash "$SCRIPTS_DIR/commit-candidates.sh" candidates "$REPO" "$BASE"
-  [[ "$output" == *"wiki/newdir/page.md"* ]]        # the FILE is the candidate
-  run bash -c "bash '$SCRIPTS_DIR/commit-candidates.sh' candidates '$REPO' '$BASE' | grep -xF 'wiki/newdir/'"
+  [[ "$output" == *"docs/newdir/page.md"* ]]        # the FILE is the candidate
+  run bash -c "bash '$SCRIPTS_DIR/commit-candidates.sh' candidates '$REPO' '$BASE' | grep -xF 'docs/newdir/'"
   [ "$status" -ne 0 ]                                # the bare directory is NOT a candidate line
 }
 

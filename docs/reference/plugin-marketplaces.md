@@ -16,7 +16,7 @@ See the official [plugin marketplaces guide](https://code.claude.com/docs/en/plu
 | -------------------- | -------- | ------------------------------ |
 | `home-assistant-dev` | `2.2.12` | `./plugins/home-assistant-dev` |
 | `qt-suite`           | `0.3.4`  | `./plugins/qt-suite`           |
-| `up-docs`            | `0.13.1` | `./plugins/up-docs`            |
+| `up-docs`            | `0.14.0` | `./plugins/up-docs`            |
 | `uv-strict-python`   | `0.2.1`  | `./plugins/uv-strict-python`   |
 | `spec-pipeline`      | `0.2.0`  | `./plugins/spec-pipeline`      |
 

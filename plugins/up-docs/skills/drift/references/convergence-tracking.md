@@ -60,7 +60,7 @@ A phase terminates when its finding set is CLEAN (empty) or FINAL (stable). Phas
 
 ## Narrowing on Re-pass
 
-The narrowing rule is **owned by the auditor task step** (`agents/up-docs-audit-drift.md`, step 4): pass 1 is full; pass N+1 scans only the prior pass's `touched_pages` (from `convergence-tracker.sh touched-pages <phase>`) plus one-hop `related` dependents. This prevents O(n^2) re-scan growth. Do not restate the rule here — defer to the task step so the two cannot drift.
+The narrowing rule is **owned by the auditor task step** (`agents/up-docs-audit-drift.md`, step 4): pass 1 is full; pass N+1 scans only the prior pass's `touched_pages` (from `convergence-tracker.sh touched-pages <phase>`) plus one-hop dependents. This prevents O(n^2) re-scan growth. Do not restate the rule here — defer to the task step so the two cannot drift.
 
 ## Oscillation Detection
 

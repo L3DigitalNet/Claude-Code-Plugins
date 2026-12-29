@@ -9,7 +9,9 @@ allowed-tools: Read, Bash, Agent, AskUserQuestion
 
 Run drift analysis via the `up-docs-audit-drift` sub-agent (Sonnet). Read-only by design: the auditor surfaces findings; the user decides whether to re-invoke propagators to fix them.
 
-If a wiki subtree or tag is provided, scope the analysis to that llm-wiki `wiki/` subtree. Otherwise, analyze the whole `wiki/`.
+If a wiki subtree or tag is provided, scope the wiki analysis to that Basic Memory folder or tag. Otherwise, analyze the whole project.
+
+The wiki is a project in Basic Memory. Take the project that the user names in this session; otherwise the environment variable `UP_DOCS_BM_PROJECT` (`printf '%s\n' "${UP_DOCS_BM_PROJECT:-not set}"`). Never guess a name. Without a project, or without the `basic-memory` MCP server, the auditor reports the wiki as BLOCKED and audits the other layers.
 
 ## Architecture
 
@@ -38,7 +40,7 @@ Combine with conversation history.
 
 ### 2. Build the Session-Change Summary
 
-Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. This grounds the auditor's scan — it starts from the summary items and expands to adjacent infrastructure that might be transitively affected.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/session-change-summary.md` for the canonical format. This grounds the auditor's scan — it starts from the summary items and expands to adjacent infrastructure that might be transitively affected. Put the wiki project, or `not set`, on the `Wiki project:` line.
 
 ### 3. Dispatch `up-docs-audit-drift`
 
@@ -68,4 +70,4 @@ Do not auto-invoke any of the above.
 
 - This skill no longer runs SSH/pct/curl directly — the sub-agent does.
 - Convergence + oscillation detection live in `scripts/convergence-tracker.sh`. The default state-file path is `${TMPDIR:-/tmp}/up-docs-tracker-${CLAUDE_CODE_SESSION_ID:-default}.json` so that the 6+ separate invocations in one drift session share state. Override with `UP_DOCS_TRACKER_STATE` for tests or for non-session usage.
-- Findings are advisory: the auditor has no write tools for llm-wiki or Notion. Fixes go through the propagators on a follow-up pass with the user's explicit consent.
+- Findings are advisory: the auditor has no write tools for the wiki or Notion. Fixes go through the propagators on a follow-up pass with the user's explicit consent.

@@ -152,13 +152,13 @@ These are the marketplace's documented design principles. Individual plugins may
 
 ### Up Docs
 
-**Three-layer documentation updater via sub-agent dispatch**: infers what changed during a session and updates repo docs, llm-wiki, and Notion at the right level of detail for each layer. Also provides comprehensive drift analysis that SSHes into live infrastructure.
+**Three-layer documentation updater via sub-agent dispatch**: infers what changed during a session and updates repo docs, the wiki (a Basic Memory project, over MCP), and Notion at the right level of detail for each layer. Also provides comprehensive drift analysis that SSHes into live infrastructure.
 
 **Features:**
 
 - Parallel sub-agent architecture: three Sonnet propagators (repo, wiki, notion) run in isolated context windows; Sonnet audit ensures drift detection quality
 - `/up-docs:repo`, `/up-docs:wiki`, `/up-docs:notion`, `/up-docs:all`: dispatch targeted propagators from session context
-- `/up-docs:drift`: four-phase convergence loop that gathers live server state via SSH, syncs llm-wiki, resolves internal contradictions, verifies and enriches links, then updates Notion
+- `/up-docs:drift`: four-phase convergence loop that gathers live server state via SSH and compares it with the wiki, then checks the wiki for contradictions, verifies links, and reviews Notion; it reports findings and changes nothing
 - Wall-clock time to completion reduced to `max(repo, wiki, notion)` via parallel dispatch; sequential drift audit phases protect data integrity
 
 **Install:**

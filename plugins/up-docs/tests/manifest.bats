@@ -35,3 +35,15 @@ print('OK' if pv == mv else pv + ' != ' + mv)
 ")
   [ "$result" = "OK" ]
 }
+
+@test "plugin.json and marketplace.json describe up-docs with the same text (M4)" {
+  # the marketplace shows its own copy; a change to one alone leaves an old claim public.
+  result=$(python3 -c "
+import json
+pd = json.load(open('$PLUGIN_ROOT/.claude-plugin/plugin.json'))['description']
+mkt = json.load(open('$PLUGIN_ROOT/../../.claude-plugin/marketplace.json'))['plugins']
+md = next(p['description'] for p in mkt if p['name'] == 'up-docs')
+print('OK' if pd == md and 'Basic Memory' in pd else pd + ' != ' + md)
+")
+  [ "$result" = "OK" ]
+}

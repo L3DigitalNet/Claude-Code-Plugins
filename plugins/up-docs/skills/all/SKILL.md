@@ -43,7 +43,9 @@ If the output is **non-empty**, STOP immediately:
 
 If the output is empty, continue.
 
-**Capture commit baselines** (for the Step 6 commit offer): BEFORE any propagation, snapshot each committable repo's dirty set into a freshly **`mktemp`'d** file (NOT a fixed path — concurrent runs would collide, CR-004) and remember the generated paths: `BASELINE_REPO=$(mktemp); bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-candidates.sh snapshot . > "$BASELINE_REPO"` and the wiki baseline **unconditionally** (layer scope isn't known until the Step 2 routing matrix runs, and one SSH snapshot is cheap; the wiki repo is REMOTE on CT 103): `BASELINE_WIKI=$(mktemp); ssh llm-wiki 'bash -s' snapshot /srv/workspaces/llm-wiki < ${CLAUDE_PLUGIN_ROOT}/scripts/commit-candidates.sh > "$BASELINE_WIKI"`. If the wiki snapshot fails (host unreachable), note it and continue — the Step 6 guard refuses wiki commits without a baseline, and the wiki propagator's own pre-flight handles the unreachable host. Thread `$BASELINE_REPO` / `$BASELINE_WIKI` to Step 6 — do not hardcode baseline filenames there.
+**Capture the commit baseline** (for the Step 6 commit offer): BEFORE any propagation, snapshot the project repo's dirty set into a freshly **`mktemp`'d** file (NOT a fixed path — concurrent runs would collide, CR-004) and remember the generated path: `BASELINE_REPO=$(mktemp); bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-candidates.sh snapshot . > "$BASELINE_REPO"`. Thread `$BASELINE_REPO` to Step 6 — do not hardcode the baseline filename there. The wiki is not a repository and has no baseline.
+
+**Resolve the wiki project.** Take the Basic Memory project that the user names in this session; otherwise the environment variable `UP_DOCS_BM_PROJECT` (`printf '%s\n' "${UP_DOCS_BM_PROJECT:-not set}"`). Never guess a name. A missing project blocks only the wiki layer; the other layers run.
 
 ### 1. Gather Session Context (once)
 
@@ -64,6 +66,7 @@ Field rules (from the template):
 
 - One numbered item per semantically independent change.
 - Name exact keys/values/paths — not "updated config" but "`BAO_ADDR=127.0.0.1` → `100.90.121.89` in `/usr/local/bin/backup-dumps.sh`".
+- The `Wiki project:` line carries the project from Step 0, or `not set`.
 - Every item includes {Change, Reason, Affected area, Files touched, Verifiable against}.
 
 **Routing matrix (tag each numbered item with target layer(s)).** Kept in sync with the agents' layer-boundary sections (`agents/up-docs-propagate-{repo,wiki,notion}.md`). Tag, do not drop:
@@ -83,6 +86,8 @@ Field rules (from the template):
 
 Dispatch **only the propagators with ≥1 routed item** (from the Step 2 routing matrix), still in a single message with one Agent call each so they run concurrently. For every layer with zero routed items, do NOT dispatch its propagator; instead record a combined-report line `<Layer> — skipped (0 items routed to this layer)`.
 
+If the wiki layer has routed items but no project is set, do not dispatch its propagator either; record `Wiki — skipped (BLOCKED: no Basic Memory project set; set UP_DOCS_BM_PROJECT)`.
+
 **Two exceptions to the zero-item skip:**
 
 - **The repo propagator is ALWAYS dispatched, even with zero routed items.** Its mandatory live-state audit (`docs/handoff/state.md`, `docs/handoff/conventions.md`, the monthly session-log append) and stale-file scan run on every invocation regardless of session scope — skipping it would break the session-end handoff guarantee. With zero routed items, pass it an explicitly empty summary ("no repo-routed items this session — run the mandatory audit and stale scan only"). The skip rule applies only to **wiki** and **notion**.
@@ -93,7 +98,7 @@ Invoke each propagator being dispatched (from the ≥1-routed-item set above) **
 | Sub-agent — pass as `subagent_type` | Purpose |
 | --- | --- |
 | `up-docs:up-docs-propagate-repo` | Updates README.md, docs/, CLAUDE.md |
-| `up-docs:up-docs-propagate-wiki` | Updates llm-wiki wiki/ pages at implementation-reference level |
+| `up-docs:up-docs-propagate-wiki` | Updates Basic Memory notes at implementation-reference level |
 | `up-docs:up-docs-propagate-notion` | Updates Notion at strategic/organizational level |
 
 The `up-docs:` prefix is mandatory — plugin-defined agents are only addressable through their plugin namespace. Calling `Agent` with the bare name (e.g. `"up-docs-propagate-repo"`) returns "Agent type not found".
@@ -101,6 +106,8 @@ The `up-docs:` prefix is mandatory — plugin-defined agents are only addressabl
 Each sub-agent returns a single-layer markdown table per `templates/summary-report.md`.
 
 #### Failure handling
+
+If the wiki propagator returns its BLOCKED table, or cannot start because its tools do not exist (the `basic-memory` MCP server is not configured), record `Wiki — skipped (BLOCKED: <reason>)`.
 
 If a propagator returns a FAILED row or errors out entirely, record the failure in the combined report as a clear "layer not updated due to `<reason>`" row for that layer. Do not retry across sub-agents and do not abort the other layers — propagation is independent by design.
 
@@ -116,7 +123,7 @@ If the auditor emits an `⚠ ESCALATION RECOMMENDED` block, include it in the co
 
 Read `${CLAUDE_PLUGIN_ROOT}/templates/summary-report.md` for the `/up-docs:all` format.
 
-Produce one combined report: a heading per layer, each with its own table and totals line, followed by the drift findings table and (if present) the escalation block. For any layer skipped in Step 3, emit its "`<Layer>` — skipped (0 items routed to this layer)" line in place of that layer's table; it is presentation-only and carries no action-row totals.
+Produce one combined report: a heading per layer, each with its own table and totals line, followed by the drift findings table and (if present) the escalation block. For any layer skipped in Step 3, emit its skip line in place of that layer's table; it is presentation-only and carries no action-row totals.
 
 Do not re-fetch pages or files. Do not make your own edits. Your job after dispatching is pure collation.
 
@@ -126,7 +133,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/templates/post-propagation-steps.md` and follow all 
 
 - **Stale File Candidate Review** — if the repo propagator's report has a `## Stale File Candidates` section, present it via `AskUserQuestion` (`multiSelect`) and `git rm` only user-approved paths. Skip silently if none.
 - **Handoff for Next Session** — emit a per-layer update confirmation, then the layout-detected (V2/V1/NONE) handoff brief.
-- **Commit offer (part (c))** — after the handoff brief, run the template's consent-gated, baseline-safe, no-push commit offer, passing the pre-flight baselines you captured: `$BASELINE_REPO` for the project repo and `$BASELINE_WIKI` for the remote wiki repo (CT 103, `/srv/workspaces/llm-wiki`) (when the wiki layer ran).
+- **Commit offer (part (c))** — after the handoff brief, run the template's consent-gated, baseline-safe, no-push commit offer, passing the pre-flight baseline `$BASELINE_REPO` for the project repo.
 
 The brief is READ-only over already-updated state files; do not re-edit.
 

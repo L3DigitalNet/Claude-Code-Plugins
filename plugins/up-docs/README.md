@@ -1,27 +1,27 @@
 # up-docs
 
-Update documentation across three layers (repo, llm-wiki, Notion) based on what changed during a session, plus comprehensive drift analysis for infrastructure documentation.
+Update documentation across three layers (repo, wiki, Notion) based on what changed during a session, plus comprehensive drift analysis for infrastructure documentation.
 
 ## Summary
 
-Documentation lives in three places with different purposes: repo-local files capture project-specific details, llm-wiki holds implementation-level reference material, and Notion maintains strategic context and organizational knowledge. Keeping all three in sync after a work session means explaining the same layering rules every time. up-docs encodes those rules into five slash commands, each of which dispatches a dedicated sub-agent, all pinned to Sonnet: the repo propagator's mandatory handoff audit routes content between files, enforces byte caps, and triages stale candidates; the wiki propagator carries the llm-wiki contract + validators; the Notion propagator's strategic filtering and verbatim-value discipline proved too error-prone on a smaller tier; and drift detection is search-plus-infer work throughout.
+Documentation lives in three places with different purposes: repo-local files capture project-specific details, the wiki, a [Basic Memory](https://basicmemory.com) project, holds implementation-level reference material, and Notion maintains strategic context and organizational knowledge. Keeping all three in sync after a work session means explaining the same layering rules every time. up-docs encodes those rules into five slash commands, each of which dispatches a dedicated sub-agent, all pinned to Sonnet: the repo propagator's mandatory handoff audit routes content between files, enforces byte caps, and triages stale candidates; the wiki propagator has to pick the right note and guard each edit with a checksum; the Notion propagator's strategic filtering and verbatim-value discipline proved too error-prone on a smaller tier; and drift detection is search-plus-infer work throughout.
 
 ## Principles
 
-**[P1] Right Content, Right Layer**: Each documentation layer has a defined purpose and information level. Repo docs are project-specific. llm-wiki is implementation reference ("how"). Notion is strategic context ("what and why"). Content that belongs in one layer does not get duplicated into another.
+**[P1] Right Content, Right Layer**: Each documentation layer has a defined purpose and information level. Repo docs are project-specific. The wiki is implementation reference ("how"). Notion is strategic context ("what and why"). Content that belongs in one layer does not get duplicated into another.
 
 **[P2] Infer, Don't Interrogate**: Commands assess what changed from git diffs, recent commits, and conversation context. No pre-work questionnaires or intake forms.
 
 **[P3] Update, Don't Rewrite**: Changes are targeted edits that preserve existing tone, structure, and formatting. Full-page rewrites only happen when a page is genuinely wrong throughout.
 
-**[P4] Ground Truth Wins**: The live server or repository is the authority. When documentation conflicts with reality, update the documentation. Both Notion and llm-wiki may lag slightly; that's acceptable. Factual conflicts are not.
+**[P4] Ground Truth Wins**: The live server or repository is the authority. When documentation conflicts with reality, update the documentation. Both Notion and the wiki may lag slightly; that's acceptable. Factual conflicts are not.
 
 ## Requirements
 
 - Python 3.x in `$PATH` (used by the helper scripts under `scripts/`)
 - Claude Code (any recent version)
-- SSH access to the `llm-wiki` host (the wiki repo and its `uv`/`uvx` validators live in CT 103 at `/srv/workspaces/llm-wiki`; nothing is required on the workstation's disk, no MCP)
-- Notion accessible via MCP (Notion MCP server configured) — the only layer that needs a configured MCP server and network
+- For the wiki layer: the Basic Memory MCP server, registered in Claude Code under the name `basic-memory`, and a project name (see [Wiki Setup](#wiki-setup))
+- Notion accessible via MCP (Notion MCP server configured)
 - SSH access to infrastructure hosts (for `/up-docs:drift`)
 
 ## Security
@@ -146,7 +146,7 @@ Run a command at a natural pausing point or end of session:
 
 ```text
 /up-docs:repo                Update repo documentation only
-/up-docs:wiki                Update llm-wiki only
+/up-docs:wiki                Update the wiki only
 /up-docs:notion              Update Notion only
 /up-docs:all                 Update all three layers sequentially
 /up-docs:drift [wiki-subtree-or-tag]  Full drift analysis (infrastructure → wiki → links → Notion)
@@ -163,6 +163,20 @@ The five commands split into two kinds, and the distinction matters:
 
 Use `/up-docs:repo` for a quick post-change sync, but run `/up-docs:drift` (or `/up-docs:all`) periodically — for example after a release — to catch drift that targeted propagation cannot see. A lone `/up-docs:repo` after a release is a sync, not a full consistency check.
 
+### Wiki Setup
+
+The wiki layer writes to one Basic Memory project. The plugin has no default for it. Name the project in the session, or set it in `UP_DOCS_BM_PROJECT`, for example in the `env` block of your Claude Code `settings.json`:
+
+```json
+{ "env": { "UP_DOCS_BM_PROJECT": "my-notes" } }
+```
+
+A project that you name in the session wins over the variable. The MCP server must have the name `basic-memory`, because the agents' tool names contain it (`mcp__basic-memory__bm_search` and so on).
+
+If no project is set, or the server is not available, the wiki layer reports `BLOCKED` with the reason and writes nothing. The other layers still run.
+
+Basic Memory can be a hosted service. The wiki propagator is told to write only references to secrets, never their values, but that is a prompt instruction, not an enforced boundary.
+
 ### Project Setup
 
 Add a documentation mapping section to your project's CLAUDE.md so the commands know where to look:
@@ -170,7 +184,7 @@ Add a documentation mapping section to your project's CLAUDE.md so the commands 
 ```markdown
 ## Documentation
 
-- llm-wiki: wiki/ paths (e.g. wiki/systems/, wiki/services/)
+- Wiki: Basic Memory folders (e.g. systems/, services/)
 - Notion: "Infrastructure" section
 - Repo docs: docs/, README.md
 ```
@@ -192,7 +206,7 @@ The mapping is intentionally loose. It points to the general area and lets Claud
 | Agent | Model | Role |
 | --- | --- | --- |
 | `up-docs-propagate-repo` | Sonnet | Edits to README.md, docs/, CLAUDE.md scoped to the session-change summary, plus the mandatory handoff live-state audit (byte-cap routing, AGENTS.md repair, stale-file triage) |
-| `up-docs-propagate-wiki` | Sonnet | Edits/creates llm-wiki wiki/ pages at implementation-reference level under the llm-wiki contract |
+| `up-docs-propagate-wiki` | Sonnet | Edits Basic Memory notes at implementation-reference level, creates one only when none fits; never deletes |
 | `up-docs-propagate-notion` | Sonnet | Edits to Notion at strategic/organizational level; never writes configs or procedures |
 | `up-docs-audit-drift` | Sonnet | Read-only drift scan across all three layers with live-state verification; never auto-fixes |
 
@@ -200,13 +214,13 @@ Per-agent `model:` frontmatter overrides the caller's model tier, so all four su
 
 ## Planned Features
 
-- Per-layer dry-run mode that previews changes without pushing to llm-wiki or Notion
+- Per-layer dry-run mode that previews changes without writing to the wiki or Notion
 
 ## Known Issues
 
-- Only the Notion layer requires a configured MCP server. The wiki layer needs SSH reachability to the `llm-wiki` host (CT 103, `/srv/workspaces/llm-wiki`) where `uv`/`uvx` run; if a layer's backing system is unavailable, use the individual commands for the layers you have.
+- The wiki and Notion layers each need their MCP server; only the repo layer works offline. If a layer's backing system is unavailable, use the individual commands for the layers you have.
 - The session context inference relies on git history; in a fresh repo with no commits, the commands have less signal to work from.
-- Only the repo layer is fully offline-capable. Since 0.12.0 the wiki layer runs entirely over SSH on CT 103 (including its `uv`/`uvx` validators), so it needs network reachability to that host; the Notion layer needs the Notion MCP server.
+- The transcript that drift evidence is checked against records Bash calls only. A wiki finding that rests on Basic Memory calls alone, such as a dead link between notes, is therefore reported as `unverifiable`.
 - `/up-docs:drift` requires SSH access to all documented hosts. Unreachable hosts are logged and skipped, not fatal.
 - Drift analysis runs on Sonnet by default (`model: sonnet` in `up-docs-audit-drift` frontmatter). The auditor's `<output_format>` flags escalation when results would benefit from Opus reasoning — large affected docs (>1000 lines), >10 findings, or cross-layer contradictions — leaving the user to opt in.
 

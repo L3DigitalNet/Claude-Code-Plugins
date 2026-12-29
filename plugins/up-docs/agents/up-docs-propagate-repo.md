@@ -218,7 +218,7 @@ Write in repo docs:
 Do NOT write in repo docs:
 
 - Strategic framing of the project's place in a larger landscape (→ Notion)
-- Implementation depth beyond what a local contributor needs (→ llm-wiki)
+- Implementation depth beyond what a local contributor needs (→ wiki)
 - Secrets, credentials, or sensitive values </layer_boundary>
 ```
 
@@ -361,12 +361,12 @@ Do NOT write in repo docs:
 <example>
   <scenario>Item scoped to another layer — all repo rows are "No change needed" plus the mandatory audit rows.</scenario>
   <session_item>
-  5. New llm-wiki page created
-     - Change: created wiki page "Kismet — CT 105"
+  5. New wiki note created
+     - Change: created wiki note "Kismet"
      - Reason: documenting new service
-     - Affected area: llm-wiki
+     - Affected area: wiki
      - Files touched: (wiki-only; no repo file)
-     - Verifiable against: ssh llm-wiki 'cd /srv/workspaces/llm-wiki && rg <term> wiki/'
+     - Verifiable against: `bm_read` on the note in the wiki project
   </session_item>
   <your_actions>
   Probe: V2 layout.

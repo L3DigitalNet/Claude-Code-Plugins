@@ -140,12 +140,12 @@ POST_PROP="$PLUGIN_ROOT/templates/post-propagation-steps.md"
   [ "$status" -eq 0 ]
   run grep -iF 'Commit offer (part (c))' "$PLUGIN_ROOT/skills/repo/SKILL.md"
   [ "$status" -eq 0 ]
-  # standalone /up-docs:wiki must also surface it — otherwise draft pages sit
-  # uncommitted on CT 103 with nothing disclosing that fact
-  run grep -iF 'Commit offer (part (c))' "$PLUGIN_ROOT/skills/wiki/SKILL.md"
-  [ "$status" -eq 0 ]
+  # The wiki layer has no working tree since 0.14.0, so a wiki commit offer
+  # would have nothing to act on.
   run grep -iF 'commit-candidates.sh' "$PLUGIN_ROOT/skills/wiki/SKILL.md"
-  [ "$status" -eq 0 ]
+  [ "$status" -eq 1 ]
+  run grep -F 'BASELINE_WIKI' "$ALL_SKILL" "$POST_PROP" "$PLUGIN_ROOT/skills/wiki/SKILL.md"
+  [ "$status" -eq 1 ]
 }
 
 @test "convergence-tracking reference is audit-only (no fix-applying loop)" {
@@ -170,70 +170,77 @@ POST_PROP="$PLUGIN_ROOT/templates/post-propagation-steps.md"
 
 PROPAGATE_WIKI="$PLUGIN_ROOT/agents/up-docs-propagate-wiki.md"
 
-@test "propagate-wiki declares remote SSH access constants, not a local wiki path (0.12.0)" {
-  # The wiki repo moved off the workstation into CT 103; the propagator addresses
-  # it over SSH. The old local default ~/projects/llm-wiki must be fully gone.
-  run grep -F 'LLM_WIKI_SSH' "$PROPAGATE_WIKI"
-  [ "$status" -eq 0 ]
-  run grep -F '/srv/workspaces/llm-wiki' "$PROPAGATE_WIKI"
-  [ "$status" -eq 0 ]
-  run grep -F 'projects/llm-wiki' "$PROPAGATE_WIKI"
-  [ "$status" -ne 0 ]
+# The value of a one-line frontmatter field, e.g. `tools:`.
+frontmatter_field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -1; }
+
+@test "propagate-wiki has exactly the Basic Memory tools it needs (0.14.0)" {
+  # An exact list, because each tool that is absent is a guarantee: no Bash means
+  # no SSH fallback, and no delete or move tool means the agent cannot lose a note.
+  expected="bm_context bm_edit bm_find bm_list bm_read bm_search bm_write"
+  actual=$(frontmatter_field "$PROPAGATE_WIKI" tools | tr -d ' ' | tr ',' '\n' \
+    | sed 's/^mcp__basic-memory__//' | sort | paste -sd' ')
+  [ "$actual" = "$expected" ]
 }
 
-@test "propagate-wiki pre-flight probes reachability over ssh, not a local directory (0.12.0)" {
-  run grep -Ei 'ConnectTimeout|ssh[^\n]*test -d' "$PROPAGATE_WIKI"
+@test "audit-drift has the read-only Basic Memory tools and no writing one (0.14.0)" {
+  tools=$(frontmatter_field "$AUDIT_DRIFT" tools)
+  for t in bm_search bm_find bm_list bm_read bm_context; do
+    [[ "$tools" == *"mcp__basic-memory__$t"* ]] || { echo "missing: $t"; return 1; }
+  done
+  run grep -oE 'mcp__basic-memory__bm_(write|edit|delete|move)' "$AUDIT_DRIFT"
+  [ "$status" -eq 1 ]
+}
+
+@test "wiki project comes from the summary or UP_DOCS_BM_PROJECT, in every entry point (0.14.0)" {
+  for f in skills/all/SKILL.md skills/wiki/SKILL.md skills/drift/SKILL.md \
+           templates/session-change-summary.md README.md; do
+    run grep -F 'UP_DOCS_BM_PROJECT' "$PLUGIN_ROOT/$f"
+    [ "$status" -eq 0 ] || { echo "no setting in $f"; return 1; }
+  done
+  # The agents read the summary line, so its name must be the same on both sides.
+  for f in templates/session-change-summary.md agents/up-docs-propagate-wiki.md \
+           agents/up-docs-audit-drift.md skills/all/SKILL.md skills/wiki/SKILL.md \
+           skills/drift/SKILL.md; do
+    run grep -F 'Wiki project:' "$PLUGIN_ROOT/$f"
+    [ "$status" -eq 0 ] || { echo "no 'Wiki project:' in $f"; return 1; }
+  done
+}
+
+@test "a missing project or MCP server gives BLOCKED, not a guess (0.14.0)" {
+  for f in agents/up-docs-propagate-wiki.md agents/up-docs-audit-drift.md \
+           skills/all/SKILL.md skills/wiki/SKILL.md skills/drift/SKILL.md \
+           templates/summary-report.md; do
+    run grep -F 'BLOCKED' "$PLUGIN_ROOT/$f"
+    [ "$status" -eq 0 ] || { echo "no BLOCKED in $f"; return 1; }
+  done
+  run grep -F 'Never guess a project' "$PROPAGATE_WIKI" "$AUDIT_DRIFT"
   [ "$status" -eq 0 ]
-  run grep -iF 'unreachable' "$PROPAGATE_WIKI"
+  [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "propagate-wiki edits by preference, guards edits, never deletes or writes secrets (0.14.0)" {
+  for rule in 'Edit before create' 'expected_checksum' 'Never delete' 'No secret values' \
+              'Never use its overwrite option' 'Only act on items in the session-change summary'; do
+    run grep -F "$rule" "$PROPAGATE_WIKI"
+    [ "$status" -eq 0 ] || { echo "missing rule: $rule"; return 1; }
+  done
+}
+
+@test "audit-drift keeps MCP-only wiki findings unverifiable (evidence transcript is Bash-only) (0.14.0)" {
+  # verify_evidence_grounded.py matches evidence against captured Bash calls; an
+  # MCP call written as evidence would be rejected as a fabrication.
+  run grep -F 'holds Bash calls only, not MCP calls' "$AUDIT_DRIFT"
+  [ "$status" -eq 0 ]
+  run grep -F '"matcher": "Bash"' "$PLUGIN_ROOT/hooks/hooks.json"
   [ "$status" -eq 0 ]
 }
 
-@test "propagate-wiki runs all repo I/O + validators over ssh, no local FS verbs on the wiki (0.12.0)" {
-  run grep -F 'validate-frontmatter' "$PROPAGATE_WIKI"
-  [ "$status" -eq 0 ]
-  run grep -F 'resolve_links' "$PROPAGATE_WIKI"
-  [ "$status" -eq 0 ]
-  # no local Read/Edit/Write tool verbs pointed at the wiki path remain
-  run grep -E '(Read|Edit|Write) "\$LLM_WIKI_ROOT' "$PROPAGATE_WIKI"
-  [ "$status" -ne 0 ]
-}
-
-@test "propagate-wiki tools field is Bash-only (remote repo, no local FS tools) (0.12.0)" {
-  run grep -E '^tools:[[:space:]]*Bash[[:space:]]*$' "$PROPAGATE_WIKI"
-  [ "$status" -eq 0 ]
-}
-
-@test "audit-drift wiki phase reads over ssh, skips on unreachable host (0.12.0)" {
-  run grep -F 'LLM_WIKI_SSH' "$AUDIT_DRIFT"
-  [ "$status" -eq 0 ]
-  run grep -F '/srv/workspaces/llm-wiki' "$AUDIT_DRIFT"
-  [ "$status" -eq 0 ]
-  # local default gone, and no local-tool Read against the remote wiki path
-  run grep -F 'projects/llm-wiki' "$AUDIT_DRIFT"
-  [ "$status" -ne 0 ]
-  run grep -E 'Read\("?\$LLM_WIKI_ROOT' "$AUDIT_DRIFT"
-  [ "$status" -ne 0 ]
-  run grep -iF 'unreachable' "$AUDIT_DRIFT"
-  [ "$status" -eq 0 ]
-}
-
-@test "no up-docs agent/skill/template still names the local ~/projects/llm-wiki path (0.12.0)" {
-  # the wiki repo moved to CT 103; nothing in the prompt surface may address it as a local path
-  run grep -rEl 'projects/llm-wiki' "$PLUGIN_ROOT/agents" "$PLUGIN_ROOT/skills" "$PLUGIN_ROOT/templates"
-  [ "$status" -ne 0 ]
-}
-
-@test "commit offer handles the remote wiki repo over ssh, not a local path (0.12.0)" {
-  # post-propagation template: wiki baseline + commit run over ssh on the CT
-  run grep -F "ssh llm-wiki 'bash -s'" "$POST_PROP"
-  [ "$status" -eq 0 ]
-  run grep -F '/srv/workspaces/llm-wiki' "$POST_PROP"
-  [ "$status" -eq 0 ]
-  run grep -F 'projects/llm-wiki' "$POST_PROP"
-  [ "$status" -ne 0 ]
-  # all-skill pre-flight wiki baseline snapshot runs on the CT
-  run grep -F "ssh llm-wiki 'bash -s' snapshot /srv/workspaces/llm-wiki" "$ALL_SKILL"
-  [ "$status" -eq 0 ]
-  run grep -F 'projects/llm-wiki' "$ALL_SKILL"
-  [ "$status" -ne 0 ]
+@test "nothing in the plugin names the old wiki's host, path or container (0.14.0)" {
+  # This repository is public. The patterns are written with a bracket expression
+  # so that this file, which the search also covers, does not match itself.
+  run grep -rnIE --exclude-dir=.venv --exclude-dir=.pytest_cache --exclude-dir=__pycache__ \
+    'ssh llm[-]wiki|/srv/work[s]paces|CT 10[3]|LLM_WIKI[_]|projects/llm[-]wiki' "$PLUGIN_ROOT"
+  echo "$output"
+  # 1 is "no match"; 2 would be a grep error, which must not pass as clean.
+  [ "$status" -eq 1 ]
 }
