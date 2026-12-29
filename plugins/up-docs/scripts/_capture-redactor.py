@@ -19,10 +19,11 @@ LOG_PATH = sys.argv[1]
 REDACT = "[REDACTED]"
 
 # Names whose value is a secret. No suffix is allowed, so that `token_count` or
-# `secret_path`, which auditors cite as evidence, stay readable.
-KEY = r'(?:password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)'
+# `secret_path`, which auditors cite as evidence, stay readable. A prefix is
+# (`dbPassword`, `secretapikey`); `tiktoken` is the one common word it would hit.
+KEY = r'(?:password|passwd|passphrase|secret|(?<!tik)token|api[_-]?key|access[_-]?key|private[_-]?key)'
 # The name may be quoted itself, also with escaped quotes (JSON inside a JSON string).
-ASSIGN = KEY + r'\\*["\']?\s*[=:]\s*'
+ASSIGN = KEY + r'\\*["\']?[ \t]*[=:][ \t]*'
 
 # Each pattern captures the text before the secret in group 1, so that only the
 # secret is replaced and the context stays. Best effort: a secret under another
@@ -33,9 +34,12 @@ SECRET_PATTERNS = [
     re.compile(r'(' + ASSIGN + r'\\+")((?:(?!\\+").)+)', re.IGNORECASE),
     re.compile(r'(' + ASSIGN + r'")((?:\\.|[^"\\\n])+)', re.IGNORECASE),
     re.compile(r"(" + ASSIGN + r"')([^'\n]+)", re.IGNORECASE),
-    re.compile(r'(' + ASSIGN + r')([^\s\'"\\&;,}\[]{4,})', re.IGNORECASE),
-    re.compile(r'((?:Bearer|Basic)\s+)([A-Za-z0-9._~+/=\-]{16,})', re.IGNORECASE),
-    re.compile(r'([a-z][a-z0-9+.\-]*://[^/\s:@"\']*:)([^/@\s"\']+)(?=@)', re.IGNORECASE),
+    re.compile(r'(' + ASSIGN + r')((?:[^\s\'"\\]|\\(?!["\'])){4,})', re.IGNORECASE),
+    re.compile(r'((?<![A-Za-z0-9_])(?:Bearer|Basic)\s+)([A-Za-z0-9._~+/=\-]{16,})', re.IGNORECASE),
+    # Command-line options: --password x, --client-secret 'x y', curl -u user:x
+    re.compile(r'(--[a-z\-]{0,30}' + KEY + r'[ =]+)("[^"\n]*"|\'[^\'\n]*\'|[^\s"\'\-]\S*)', re.IGNORECASE),
+    re.compile(r'(\s(?:-u|--user)[ =]?["\']?(?!\d+:\d)[^\s:"\']+:)([^\s"\']+)'),
+    re.compile(r'([a-z][a-z0-9+.\-]{0,20}://[^/?#\s:@"\']*:)([^/?#@\s"\']+)(?=@)', re.IGNORECASE),
     re.compile(r'(?<![A-Za-z0-9])(hv[sbr]\.)([A-Za-z0-9_\-]{8,})'),
     re.compile(r'(?<![A-Za-z0-9])(gh[ps]_)([A-Za-z0-9]{36,})'),
     # GitHub fine-grained PATs: github_pat_<22 chars>_<59 chars>
