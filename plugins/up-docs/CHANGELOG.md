@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The session-change summary has a `Wiki project:` line and, in `/up-docs:all`, a `Layers:` line per item. Each propagator acts only on the items that name its layer.
 - A secret value never goes into the session-change summary, only its name or path; the auditor uses no secret in a query, finding or evidence.
 - The audit report has a `Coverage:` line that says for each layer whether it was checked, `BLOCKED` or `PARTIAL`. Zero findings with an unchecked layer is not reported as clean.
+- The opt-in transcript capture redacts secrets in JSON (`"password": "…"`), quoted values with spaces, passwords in URLs, Basic headers, private key blocks and `hvs.` tokens. They were written in plain text.
 - The auditor no longer reports "validator absent" when the handoff layout validator is there and finds problems.
 - `/up-docs:drift` without session changes starts from the notes in the requested scope.
 - The wiki propagator checks the topic after a create collision.

@@ -18,23 +18,31 @@ if len(sys.argv) != 2:
 LOG_PATH = sys.argv[1]
 REDACT = "[REDACTED]"
 
-# Compile-once secret patterns. Each captures the prefix in group 1 so we
-# replace just the secret value, leaving diagnostic context.
+# Names whose value is a secret. No suffix is allowed, so that `token_count` or
+# `secret_path`, which auditors cite as evidence, stay readable.
+KEY = r'(?:password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)'
+# The name may be quoted itself, also with escaped quotes (JSON inside a JSON string).
+ASSIGN = KEY + r'\\*["\']?\s*[=:]\s*'
+
+# Each pattern captures the text before the secret in group 1, so that only the
+# secret is replaced and the context stays. Best effort: a secret under another
+# name is not found. Quoted values come first, because they can hold spaces; a
+# missing closing quote (cut output) redacts to the end of the line.
 SECRET_PATTERNS = [
-    re.compile(r'(Bearer\s+)([A-Za-z0-9._\-]{20,})', re.IGNORECASE),
-    re.compile(r'(BAO_TOKEN\s*[=:]\s*)([^\s\'"&;]+)', re.IGNORECASE),
-    re.compile(r'(password\s*[=:]\s*)([^\s\'"&;]{4,})', re.IGNORECASE),
-    re.compile(r'(token\s*[=:]\s*)([^\s\'"&;]{8,})', re.IGNORECASE),
-    re.compile(r'(api[_-]?key\s*[=:]\s*)([^\s\'"&;]{8,})', re.IGNORECASE),
+    re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY-----)(.*?)(?=-----END|\Z)', re.DOTALL),
+    re.compile(r'(' + ASSIGN + r'\\+")((?:(?!\\+").)+)', re.IGNORECASE),
+    re.compile(r'(' + ASSIGN + r'")((?:\\.|[^"\\\n])+)', re.IGNORECASE),
+    re.compile(r"(" + ASSIGN + r"')([^'\n]+)", re.IGNORECASE),
+    re.compile(r'(' + ASSIGN + r')([^\s\'"\\&;,}\[]{4,})', re.IGNORECASE),
+    re.compile(r'((?:Bearer|Basic)\s+)([A-Za-z0-9._~+/=\-]{16,})', re.IGNORECASE),
+    re.compile(r'([a-z][a-z0-9+.\-]*://[^/\s:@"\']*:)([^/@\s"\']+)(?=@)', re.IGNORECASE),
+    re.compile(r'(?<![A-Za-z0-9])(hv[sbr]\.)([A-Za-z0-9_\-]{8,})'),
     re.compile(r'(?<![A-Za-z0-9])(gh[ps]_)([A-Za-z0-9]{36,})'),
     # GitHub fine-grained PATs: github_pat_<22 chars>_<59 chars>
     re.compile(r'(?<![A-Za-z0-9])(github_pat_)([A-Za-z0-9_]{30,})'),
-    # Anthropic API keys: sk-ant-<version>-<base64url-secret>; separator is hyphen, not underscore.
-    # Pattern carried from the research report had `_` as group-1 terminator — would silently
-    # miss real keys (verified against documented format: sk-ant-api03-...). Fixed to `-`.
-    re.compile(r'(?<![A-Za-z0-9])(sk-ant-[a-zA-Z0-9-]+-)([A-Za-z0-9_\-]{20,})'),
+    # Anthropic API keys: sk-ant-<version>-<base64url-secret>.
+    re.compile(r'(?<![A-Za-z0-9])(sk-ant-[a-zA-Z0-9]+-)([A-Za-z0-9_\-]{20,})'),
     re.compile(r'(?<![A-Za-z0-9])(AKIA)([A-Z0-9]{16})'),
-    re.compile(r'(aws_secret(?:_access)?_key\s*[=:]\s*)([^\s\'"&;]+)', re.IGNORECASE),
 ]
 
 

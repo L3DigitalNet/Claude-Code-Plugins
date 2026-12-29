@@ -17,8 +17,10 @@
 #      file contents per Claude Code PostToolBatch docs — see GH-44868).
 #   3. UMASK 077: file is created mode 600. If the file pre-existed with
 #      looser perms, chmod 600 corrects it before any write.
-#   4. REDACTION: secret patterns (Bearer, ghp_, ghs_, AKIA, BAO_TOKEN=,
-#      password=, token=, sk-ant-) are redacted BEFORE write. Even with
+#   4. REDACTION: values of names such as password, token, secret or api_key
+#      (shell, YAML and JSON form), Bearer and Basic headers, passwords in URLs,
+#      private key blocks and known token prefixes are redacted BEFORE write.
+#      Best effort: a secret under another name is written as it is. Even with
 #      mode 600 and per-session log paths, secrets in plaintext at rest
 #      are a known attack surface (CVE-2025-59536, GH-44868).
 #   5. OUTPUT TRUNCATION: the recorded output is truncated to 4 KiB before
