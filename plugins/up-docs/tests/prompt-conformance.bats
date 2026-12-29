@@ -446,3 +446,20 @@ DRIFT_SKILL="$PLUGIN_ROOT/skills/drift/SKILL.md"
   # 1 is "no match"; 2 would be a grep error, which must not pass as clean.
   [ "$status" -eq 1 ]
 }
+
+@test "audit-drift layout check: failures are readable evidence, absent only when absent (0.14.0)" {
+  # Runs the command as written in the agent, with a validator that finds a problem.
+  cmd=$(grep -E '^ +(AGC=|if \[ -x "\$AGC")' "$AUDIT_DRIFT")
+  [ "$(wc -l <<<"$cmd")" -eq 2 ]
+  home="$BATS_TEST_TMPDIR/home"
+  run env HOME="$home" bash -c "$cmd"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"validator absent"* ]]
+  validator="$home/$(grep -oE 'projects/[^"]+' <<<"$cmd" | head -1)"
+  mkdir -p "$(dirname "$validator")"
+  printf '#!/bin/bash\necho "FAIL: sample check"; exit 1\n' > "$validator"
+  chmod +x "$validator"
+  run env HOME="$home" bash -c "$cmd"
+  [ "$status" -eq 0 ]
+  [ "$output" = "FAIL: sample check" ]
+}

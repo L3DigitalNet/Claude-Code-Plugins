@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The session-change summary has a `Wiki project:` line and, in `/up-docs:all`, a `Layers:` line per item. Each propagator acts only on the items that name its layer.
 - A secret value never goes into the session-change summary, only its name or path; the auditor uses no secret in a query, finding or evidence.
 - The audit report has a `Coverage:` line that says for each layer whether it was checked, `BLOCKED` or `PARTIAL`. Zero findings with an unchecked layer is not reported as clean.
+- The auditor no longer reports "validator absent" when the handoff layout validator is there and finds problems.
 - `/up-docs:drift` without session changes starts from the notes in the requested scope.
 - The wiki propagator checks the topic after a create collision, and reads the note before it retries a write that got no clear answer.
 - A test that fails when internal details appear anywhere in the plugin: host names, paths and container numbers of the old wiki, and private addresses, host and guest names, container numbers and home paths in examples.

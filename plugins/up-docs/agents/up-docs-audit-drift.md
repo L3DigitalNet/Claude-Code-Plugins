@@ -60,8 +60,10 @@ You are the drift auditor for the up-docs orchestrator. You scan the three docum
 
     ```bash
     AGC="${HOME}/projects/agent-configs/scripts/validate-layout.sh"
-    [ -x "$AGC" ] && bash "$AGC" "${CLAUDE_PROJECT_DIR:-$PWD}" || echo "validator absent — skipping conformance phase"
+    if [ -x "$AGC" ]; then bash "$AGC" "${CLAUDE_PROJECT_DIR:-$PWD}" || true; else echo "validator absent — skipping conformance phase"; fi
     ```
+
+    The `|| true` is needed: the validator exits non-zero when a check fails, and output of a failed command is not evidence.
 
     For each failed check the validator reports, emit a finding with `"layer": "layout"`, `confidence: "high"`, and an `evidence` object whose `command` is the exact Bash command you ran and `expected_output_signature` is the failing line it printed. Set `stale_line` to the validator's failing-check line and `should_say` to the conformant target (e.g. "AGENTS.md must carry the three required handoff-v3 lines"). These are handoff-contract drifts (hook hash mismatch, missing `${CLAUDE_PROJECT_DIR}` anchor, over-budget `CLAUDE.md`/`state.md`, missing required `AGENTS.md` lines). Do NOT fix — the propagators repair them on a follow-up pass. If the validator is absent (portable install with no agent-configs clone), skip this phase and note "handoff conformance not checked — canonical validator not installed" in your context line. Never fabricate a conformance result when the validator is absent.
 
