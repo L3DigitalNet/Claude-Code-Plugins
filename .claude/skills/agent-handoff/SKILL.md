@@ -1,6 +1,6 @@
 ---
 name: agent-handoff
-description: Use when starting or closing an agent session, routing durable repository facts, maintaining status or task state, recording bugs, validating handoff conformance, or reconciling an older handoff layout.
+description: Use when closing an agent session, starting one that has no injected SessionStart state, routing durable repository facts, maintaining status or task state, recording bugs, validating handoff conformance, or reconciling an older handoff layout.
 metadata:
   author: Chris Purcell
   version: '1.0'
@@ -11,6 +11,8 @@ metadata:
 Keep project knowledge inside the adopting repository and route it by lifetime. Eager state stays small; durable facts remain lazy and discoverable. Consumer knowledge is create-only; standard-owned runtime artifacts are managed.
 
 ## Startup
+
+With automatic startup the hook has already injected the state, and nothing here needs doing. The steps below cover manual mode and a session the hook did not reach.
 
 1. Confirm the current repository is the intended authority boundary.
 2. If SessionStart injected `docs/handoff/state.md` and Git context, use that context and do not reread it ritualistically.

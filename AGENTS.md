@@ -28,35 +28,14 @@ Plugin authoring and release workspace for Claude Code / Codex plugins.
 - Preserve documented enforcement layers, hooks, and release expectations when refactoring.
 - **Branch workflow:** direct commit to `main`. No `testing` branch — that convention was retired 2026-05-07. Plugin releases are manual: bump `plugin.json` and the matching `.claude-plugin/marketplace.json` entry, commit, tag `<name>/vX.Y.Z`, push, and `gh release create`. See [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md).
 
-## Markdown & Structured-Text Tooling
+## Markdown Tooling Exceptions
 
-This repository follows the Markdown Tooling Standard (project-standards v3.0.0). Prettier formats the structured-text it supports (`md`/`json`/`jsonc`/`yaml`/`code-workspace`); markdownlint lints Markdown structure only. JS/TS source is excluded from Prettier via `.prettierignore`. MD060 is enabled at `{style: "leading_and_trailing", aligned_delimiter: false}` (Prettier-compatible; the standard's `{style: "any"}` conflicts with Prettier's empty-cell rendering). Both deviations recorded in [`docs/decisions/adr-0001-prettier-jsts-scope.md`](docs/adr/adr-0001-prettier-jsts-scope.md). Do not introduce a competing formatter or linter.
+The managed Markdown block below owns the commands. [ADR-0001](docs/adr/adr-0001-prettier-jsts-scope.md) records this repository's two exceptions to the standard:
 
-### Fix pass
+- `.prettierignore` keeps JavaScript and TypeScript source out of Prettier; each sub-project's own toolchain owns it.
+- `.markdownlint.json` sets MD060 to `{ "style": "leading_and_trailing", "aligned_delimiter": false }`, the style that matches Prettier's empty table cells.
 
-When changing Markdown, JSON, JSONC, or YAML, run the fix pass first:
-
-```bash
-npx prettier --write .
-npx markdownlint-cli2 --fix "**/*.md"
-```
-
-### Check contract
-
-Before considering work complete, run the non-mutating check:
-
-```bash
-npx prettier --check .
-npx markdownlint-cli2 "**/*.md"
-```
-
-Do not claim completion if either command fails.
-
-### Rules
-
-- Prettier owns physical formatting. Do not fight its output or hand-format.
-- markdownlint owns Markdown structure. Do not disable a rule to silence a warning — fix the Markdown.
-- Do not edit `.prettierrc.json` or `.markdownlint.json` to bypass a check without a documented ADR exception.
+Fix the Markdown instead of disabling a rule. Do not edit `.prettierrc.json` or `.markdownlint.json` to get past a check without an ADR.
 
 <!-- prettier-ignore-start -->
 
@@ -64,7 +43,7 @@ Do not claim completion if either command fails.
 <!-- markdownlint-disable MD025 -->
 # Agent Handoff
 
-Use the repo-local `agent-handoff` skill at session startup and closeout. Do not reread state already injected by SessionStart. Keep project knowledge inside this repository and store credential references only, never values.
+SessionStart injects the handoff state; do not reread it. If a session starts without it, read `docs/handoff/state.md`. Use the repo-local `agent-handoff` skill at closeout and when recording durable facts. Keep project knowledge inside this repository and store credential references only, never values.
 <!-- markdownlint-enable MD025 -->
 <!-- END project-standards:agent-handoff -->
 
@@ -76,38 +55,7 @@ Use the repo-local `agent-handoff` skill at session startup and closeout. Do not
 <!-- markdownlint-disable MD025 -->
 # Markdown and structured-text tooling
 
-Prettier owns physical formatting and markdownlint owns Markdown structure. Do not add overlapping tools.
-
-Enabled checks: format, lint.
-Markdown scope: `**/*.md`.
-Structured-config scope: `**/*.json`, `**/*.jsonc`, `**/*.yml`, `**/*.yaml`.
-Lint additionally skips generated directories: `.pytest_cache/**`, `.ruff_cache/**`, `.venv/**`, `node_modules/**`.
-
-Check formatting over exactly that scope, with Git as the corpus authority:
-
-```bash
-git ls-files -s -z -- ':(glob)**/*.md' ':(glob)**/*.json' ':(glob)**/*.jsonc' ':(glob)**/*.yml' ':(glob)**/*.yaml' | sed -zn '/^120000 /!s/^[^\t]*\t//p' | xargs -0 -r npx prettier --check --
-```
-
-Without Git, bound the same scope by glob instead:
-
-```bash
-npx prettier --check --no-error-on-unmatched-pattern -- '**/*.md' '**/*.json' '**/*.jsonc' '**/*.yml' '**/*.yaml'
-```
-
-Never check or write with a bare `.`: it reaches undeclared languages and Git-excluded scratch.
-
-Lint Markdown structure over the same Git-tracked scope:
-
-```bash
-git ls-files -z -- ':(glob)**/*.md' ':(glob,exclude).pytest_cache/**' ':(glob,exclude).ruff_cache/**' ':(glob,exclude).venv/**' ':(glob,exclude)node_modules/**' | sed -z 's|^|:|' | xargs -0 -r npx markdownlint-cli2 --no-globs
-```
-
-Never lint a bare recursive glob: it descends into any independent Git repository checked out below this one.
-
-These checks read the Git index, so a new or reconciled file is covered only once staged (`git add`; no commit needed). After a fresh adoption, stage the reconciled outputs before running them.
-
-Run the enabled checks before claiming completion.
+After changing Markdown, JSON, YAML, or any other file it covers, run `node .standards/packages/markdown-tooling/check.mjs` before claiming completion; `--fix` applies Prettier. Never run Prettier or markdownlint directly, and do not add overlapping tools.
 <!-- markdownlint-enable MD025 -->
 <!-- END project-standards:markdown-tooling -->
 
